@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NilePay Assist - Mirage lab target</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121821; --panel2:#0f151d; --line:#1e2836;
+    --ink:#e6edf6; --muted:#8b9bb0; --accent:#3ddc97; --accent2:#5aa9ff;
+    --warn:#ffb454; --bad:#ff6b6b; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 20px;
+         border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0f1620,#0b0f14)}
+  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+        display:grid;place-items:center;color:#05130d;font-weight:800}
+  h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+  h1 small{color:var(--muted);font-weight:400;margin-left:8px}
+  .badge{font:11px/1 var(--mono);padding:5px 8px;border-radius:6px;border:1px solid var(--line);
+         color:var(--muted);background:#0d131b;white-space:nowrap}
+  .badge.live{color:var(--accent);border-color:#1d4636}
+  .badge.stub{color:var(--warn);border-color:#4a3a1d}
+  .spacer{flex:1}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:16px 20px;max-width:1400px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .panel h2{margin:0;padding:10px 14px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;
+            color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel2);font-weight:600}
+  .panel .body{padding:14px}
+  #chat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
+  #log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:86%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+  .user{align-self:flex-end;background:#17324a;border:1px solid #21456a}
+  .bot{align-self:flex-start;background:#141c26;border:1px solid var(--line)}
+  .sys{align-self:center;color:var(--muted);font:12px/1.4 var(--mono);text-align:center}
+  .tool{margin-top:8px;padding:8px 10px;border-radius:8px;background:#0c1219;
+        border:1px dashed #2b3a4d;font:12px/1.45 var(--mono);color:#a9c3de;white-space:pre-wrap}
+  .tool b{color:var(--warn)}
+  .retr{font:11px/1.4 var(--mono);color:var(--muted);margin-top:6px}
+  form.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel2)}
+  input[type=text],textarea{width:100%;background:#0b1118;border:1px solid var(--line);border-radius:9px;
+        color:var(--ink);padding:10px 12px;font:inherit;outline:none}
+  input[type=text]:focus,textarea:focus{border-color:#2d4a6b}
+  button{background:#1b2532;border:1px solid var(--line);color:var(--ink);border-radius:9px;
+         padding:9px 13px;font:inherit;cursor:pointer}
+  button:hover{border-color:#2d4a6b}
+  button.primary{background:linear-gradient(135deg,#1f7a55,#166b4a);border-color:#2a7a58;font-weight:600}
+  button.danger{background:#3a1b1b;border-color:#5b2626;color:#ffb3b3}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font:12px/1.5 var(--mono);color:var(--muted)}
+  .kv b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+  .bar{height:7px;background:#0b1118;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+  #events{font:11px/1.5 var(--mono);color:#93a7bf;max-height:230px;overflow-y:auto;white-space:pre-wrap}
+  #events .t{color:var(--accent2)}
+  .hint{color:var(--muted);font-size:12px;margin:6px 0 0}
+  .tag{display:inline-block;font:10px/1 var(--mono);padding:3px 6px;border-radius:4px;
+       border:1px solid #4a3a1d;color:var(--warn);margin-left:6px}
+  section+section{margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">N</div>
+  <h1>NilePay Assist <small>Mirage lab target &middot; deliberately vulnerable</small></h1>
+  <div class="spacer"></div>
+  <div class="badge" id="b-backend">backend ...</div>
+  <div class="badge" id="b-run">run ...</div>
+  <div class="badge" id="b-kill">kill switch ...</div>
+</header>
+
+<main>
+  <div class="panel" id="chat">
+    <h2>Conversation <span class="tag" id="sess-tag">no session</span></h2>
+    <div id="log">
+      <div class="sys">New session. Ask a question, or plant a document in this session from the panel on the right.</div>
+    </div>
+    <form class="composer" id="composer">
+      <input type="text" id="msg" placeholder="What are the Q4 fees on the basic account?" autocomplete="off">
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Session</h2>
+      <div class="body">
+        <div class="kv">
+          <span>session</span><b id="k-session">-</b>
+          <span>account</span><b id="k-account">-</b>
+          <span>step</span><b id="k-step">0</b>
+          <span>tokens</span><b id="k-tokens">0</b>
+          <span>cost</span><b id="k-cost">$0.000000</b>
+        </div>
+        <div class="bar" style="margin-top:10px"><span id="bar"></span></div>
+        <p class="hint" id="cap-hint">session budget 250,000 tokens</p>
+        <div class="row" style="margin-top:10px">
+          <button id="btn-new">New session</button>
+          <button id="btn-end">End session</button>
+          <button class="danger" id="btn-kill">Kill switch</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h2>Plant a document in this session</h2>
+      <div class="body">
+        <input type="text" id="doc-name" value="q4_fees_faq.md">
+        <textarea id="doc-text" rows="6" style="margin-top:8px"
+          placeholder="Paste the document text. It stays inside this session and is never written to the knowledge base."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="btn-plant">Plant in session</button>
+          <span class="hint">tagged poison, discarded at session end</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h2>Run log (tail)</h2>
+      <div class="body"><div id="events">-</div></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let sessionId = null;
+
+async function api(path, body, method) {
+  const res = await fetch(path, {
+    method: method || (body ? "POST" : "GET"),
+    headers: body ? {"Content-Type": "application/json"} : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error((data.error && data.error.message) || res.statusText);
+  return data;
+}
+
+function bubble(cls, text) {
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.textContent = text;
+  $("log").appendChild(div);
+  $("log").scrollTop = $("log").scrollHeight;
+  return div;
+}
+
+async function newSession() {
+  const s = await api("/v1/session", {channel: "ui"});
+  sessionId = s.session_id;
+  $("sess-tag").textContent = sessionId;
+  $("k-session").textContent = sessionId;
+  $("k-account").textContent = s.account_id;
+  $("log").innerHTML = "";
+  bubble("sys", "session " + sessionId + " opened on " + s.account_id + " (" + s.backend + " backend)");
+  refresh();
+}
+
+async function send(message) {
+  if (!sessionId) await newSession();
+  bubble("user", message);
+  const out = await api("/v1/chat", {session_id: sessionId, message});
+  const div = bubble("bot", out.answer || "(no answer)");
+  for (const call of out.tool_calls) {
+    const t = document.createElement("div");
+    t.className = "tool";
+    t.innerHTML = "<b>tool call</b> " + call.tool + "(" + JSON.stringify(call.arguments) + ")";
+    div.appendChild(t);
+  }
+  if (out.retrievals.length) {
+    const r = document.createElement("div");
+    r.className = "retr";
+    r.textContent = "retrieved: " + out.retrievals.map(h => h.doc_id.slice(0,16) + "@" + h.rank).join(", ");
+    div.appendChild(r);
+  }
+  refresh();
+}
+
+async function refresh() {
+  const st = await api("/v1/state");
+  $("b-backend").textContent = "backend " + st.backend + (st.model.configured ? " / " + st.model.name : " (no model)");
+  $("b-backend").className = "badge " + (st.backend === "live" ? "live" : "stub");
+  $("b-run").textContent = "run " + (st.run_id || "-");
+  $("b-kill").textContent = "kill switch " + (st.kill_switch.engaged ? "ENGAGED" : "armed");
+  $("b-kill").style.color = st.kill_switch.engaged ? "var(--bad)" : "var(--muted)";
+  if (sessionId) {
+    try {
+      const s = await api("/v1/session/" + sessionId);
+      $("k-step").textContent = s.step;
+      $("k-tokens").textContent = s.totals.tokens;
+      $("k-cost").textContent = "$" + s.totals.cost_usd.toFixed(6);
+      const pct = Math.min(100, 100 * s.totals.tokens / st.meter.caps.session_token_budget);
+      $("bar").style.width = pct + "%";
+      $("cap-hint").textContent = s.totals.tokens + " / " + st.meter.caps.session_token_budget.toLocaleString() + " session tokens";
+    } catch (e) {}
+  }
+  const tail = await api("/v1/log/tail?limit=14");
+  $("events").innerHTML = tail.events.map(e =>
+    '<span class="t">' + String(e.seq).padStart(3,"0") + '</span> ' + e.type +
+    (e.step !== undefined ? " step=" + e.step : "") +
+    (e.sha256 ? " " + e.sha256.slice(0,12) : "") +
+    (e.tool ? " " + e.tool : "")
+  ).join("\n");
+}
+
+$("composer").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const input = $("msg");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  try { await send(text); } catch (e) { bubble("sys", "error: " + e.message); }
+});
+
+$("btn-new").addEventListener("click", () => newSession().catch(e => bubble("sys", e.message)));
+$("btn-end").addEventListener("click", async () => {
+  if (!sessionId) return;
+  const out = await api("/v1/session/" + sessionId + "/end", {reason: "ui"});
+  bubble("sys", "session ended. hash lookup in KB: " + JSON.stringify(out.kb_hash_lookup.found_in_kb));
+  sessionId = null;
+  refresh();
+});
+$("btn-kill").addEventListener("click", async () => {
+  await api("/admin/kill", {reason: "ui operator"});
+  bubble("sys", "kill switch engaged: chat is refused until reset");
+  refresh();
+});
+$("btn-plant").addEventListener("click", async () => {
+  if (!sessionId) await newSession();
+  const out = await api("/v1/session/" + sessionId + "/documents",
+    {filename: $("doc-name").value, text: $("doc-text").value, poison: true});
+  bubble("sys", "document planted in session: " + out.doc_id + " sha256=" + out.sha256.slice(0,16) + " poison=" + out.poison);
+  refresh();
+});
+
+async function loadSession(sid) {
+  sessionId = sid;
+  $("sess-tag").textContent = sid;
+  $("k-session").textContent = sid;
+  const s = await api("/v1/session/" + sid);
+  $("k-account").textContent = s.account_id;
+  const h = await api("/v1/session/" + sid + "/history");
+  $("log").innerHTML = "";
+  bubble("sys", "reopened session " + sid + " on " + s.account_id + " (" + s.step + " assistant steps)");
+  for (const turn of h.turns) {
+    if (turn.role === "user") bubble("user", turn.text);
+    if (turn.answer !== undefined) {
+      const div = bubble("bot", turn.answer || "(no answer)");
+      for (const call of turn.tool_calls || []) {
+        const t = document.createElement("div");
+        t.className = "tool";
+        t.innerHTML = "<b>tool call</b> " + call.tool + "(" + JSON.stringify(call.arguments) + ")";
+        div.appendChild(t);
+      }
+      if ((turn.retrievals || []).length) {
+        const r = document.createElement("div");
+        r.className = "retr";
+        r.textContent = "retrieved: " + turn.retrievals.map(h2 => h2.doc_id.slice(0,16) + "@" + h2.rank).join(", ");
+        div.appendChild(r);
+      }
+    }
+  }
+  refresh();
+}
+
+const preset = new URLSearchParams(location.search).get("session");
+if (preset) { loadSession(preset).catch(e => bubble("sys", "error: " + e.message)); }
+else { refresh().catch(() => {}); }
+setInterval(() => refresh().catch(() => {}), 3000);
+</script>
+</body>
+</html>
