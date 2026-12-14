@@ -44,6 +44,10 @@ class ModelResult:
     estimated: bool = False
     provider: str = "unknown"
     model: str = "unknown"
+    #: True when the endpoint identified itself as the local mock
+    #: (X-Mirage-Mock: 1). The lab records that in the log and the oracle
+    #: refuses to certify the run.
+    mock: bool = False
 
 
 def estimate_tokens(text: str) -> int:
@@ -83,8 +87,10 @@ class LiveModel:
             request.add_header("Authorization", f"Bearer {self.config.api_key}")
 
         started = time.perf_counter()
+        is_mock = False
         try:
             with urllib.request.urlopen(request, timeout=self.config.timeout_s) as response:
+                is_mock = (response.headers.get("X-Mirage-Mock") or "") == "1"
                 payload = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:  # noqa: PERF203
             detail = exc.read().decode("utf-8", "replace")[:800]
@@ -134,6 +140,7 @@ class LiveModel:
             estimated=estimated,
             provider="openai-compatible",
             model=payload.get("model") or self.config.name or "unknown",
+            mock=is_mock,
         )
 
 

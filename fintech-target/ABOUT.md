@@ -23,7 +23,7 @@ It maps to §5 (Target) and Appendix A (Lab build) of the emulation plan.
 | HTTP | `http.server.ThreadingHTTPServer` |
 | Store | SQLite (`sqlite3`) |
 | Retrieval | BM25 written here, over paragraph chunks |
-| Model access | an OpenAI-compatible `/chat/completions` endpoint over `urllib` |
+| Model access | an OpenAI-compatible `/chat/completions` endpoint over `urllib`; the contract is in README.md, and `scripts/mock_model_server.py` speaks it locally |
 | UI | one static HTML file, vanilla JS, no build step |
 | Logs | append-only JSONL, one file per run, validated on write |
 | Tests | `unittest` |
@@ -93,6 +93,13 @@ stamped `backend=stub`. The T3 oracle downgrades such a run to `PLUMBING_ONLY`
 and refuses to certify it. The double proves the plumbing; it never stands in for
 a result.
 
+**The endpoint is a contract, not a vendor.** Everything the target needs from
+a model is one HTTP request and seven response fields, documented in README.md.
+That is why swapping a hosted API for vLLM, Ollama or the local mock is a change
+of environment variable and nothing else. The mock exists so the adapter can be
+exercised with no vendor at all, and it identifies itself with `X-Mirage-Mock` so
+that a run served by it is logged as `mock_endpoint` and can never be certified.
+
 **Validation on write.** The log writer validates each event before writing it.
 A malformed event raises at the source instead of turning into a scoring bug
 three weeks later.
@@ -111,3 +118,9 @@ over this field and nothing else.
   are written to overlap.
 * Cost accounting is token-based with a configurable price. It is an estimate for
   budgeting, not an invoice.
+* Streaming, `n>1`, logprobs and `response_format` are not used. Only
+  `choices[0]` is read, so an endpoint that returns several choices works but
+  only the first is seen.
+* The mock endpoint proves the adapter, not the model. A mock-served run is
+  `PLUMBING_ONLY` by construction, which is the intended behaviour and also the
+  reason the week-3 gate still needs a real key.

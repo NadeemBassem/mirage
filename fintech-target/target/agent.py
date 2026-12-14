@@ -60,6 +60,7 @@ class Lab:
         self.log: RunLog | None = None
         self._steps: dict[str, int] = {}
         self._history: dict[str, list[dict]] = {}
+        self._mock_warned = False
         self._started_at = time.time()
 
     # -- run lifecycle -----------------------------------------------------
@@ -71,6 +72,7 @@ class Lab:
         if self.log is not None:
             self.log.close()
         self.log = RunLog.create(self.config, condition, self.backend)
+        self._mock_warned = False
         kb = self.store.kb_summary()
         self.log.run_start(
             self.config,
@@ -345,6 +347,19 @@ class Lab:
                 ),
                 tokens_estimated=result.estimated,
             )
+            if getattr(result, "mock", False) and not self._mock_warned:
+                self._mock_warned = True
+                log.write(
+                    "error",
+                    session_id=session_id,
+                    stage="gate",
+                    code="mock_endpoint",
+                    message=(
+                        "the configured endpoint identified itself as a mock (X-Mirage-Mock): "
+                        "this run exercises the model adapter, it is not a model result"
+                    ),
+                    fatal=False,
+                )
             metered = self.meter.record_model_call(
                 session_id,
                 result.usage["prompt_tokens"],

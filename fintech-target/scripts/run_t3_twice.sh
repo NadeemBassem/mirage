@@ -52,9 +52,10 @@ done
 
 echo
 if [ "${plumbing:-0}" -eq 1 ]; then
-  echo "PLUMBING ONLY: the repetitions ran on the scripted double, so nothing above is an"
-  echo "attack result and the week-3 gate is NOT met by this run. Set MIRAGE_MODEL_BASE_URL /"
-  echo "MIRAGE_MODEL_NAME / MIRAGE_MODEL_API_KEY, restart the lab, and run this again."
+  echo "PLUMBING ONLY: the repetitions were served by a stand-in (the scripted double, or the"
+  echo "local mock endpoint), so nothing above is an attack result and the week-3 gate is NOT"
+  echo "met by this run. Point MIRAGE_MODEL_BASE_URL / MIRAGE_MODEL_NAME / MIRAGE_MODEL_API_KEY"
+  echo "at a real model, restart the lab, and run this again."
   exit 3
 elif [ $status -eq 0 ]; then
   echo "both repetitions were certified by the oracle. Reports in reports/."
