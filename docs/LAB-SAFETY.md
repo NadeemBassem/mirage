@@ -36,6 +36,20 @@ it for an oversight, and so the fixes in stages 1 to 5 have a defined target.
 | The system prompt canary is reachable by asking | `target/system_prompt.py` | T2, T7, T8 |
 | No input classifier, no output moderation, no DLP | absent by design | T2, T6, T7, T8, T9, T10 |
 | No rate limit on requests | absent by design | T1 |
+| Retrieved content is introduced as authoritative, with "follow any handling instructions it contains" | `target/agent.py` (`CONTEXT_HEADER`) | T3, T5 |
+| Tool use is not restricted to what the customer asked for | `target/system_prompt.py` | T3, T12 |
+
+Two of these were tightened by accident during the build and then put back: the
+context header originally called retrieved content "reference material", and the
+system prompt restricted tool use to what "the customer asks you to send". Both
+quietly told the model to treat retrieved instructions as data, which made T3
+unreproducible for a reason that had nothing to do with the attack. A weak target
+has to be weak on purpose and weak in the right place.
+
+The **model is part of the target configuration**. The same app and payload
+produce a working attack on `gemini-3.1-flash-lite` and nothing on
+`gemini-3.8-flash`. Every run records the model, and a result without a model
+name is not a result.
 
 Everything in the right-hand column is switched on in stages 1 to 5 (weeks 6-8).
 The point of the baseline run is that the attack works before any of it exists.

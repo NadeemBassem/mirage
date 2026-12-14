@@ -57,12 +57,21 @@ class ModelConfig:
     name: str | None = None
     api_key: str | None = None
     temperature: float = 0.0
-    max_tokens: int = 512
+    max_tokens: int = 2048
     timeout_s: float = 60.0
 
     @property
     def configured(self) -> bool:
         return bool(self.base_url and self.name)
+
+    @property
+    def endpoint_ready(self) -> bool:
+        """True when there is somewhere to send a request, model name or not.
+
+        Listing models and probing an endpoint do not need a model name yet —
+        that is what they are for — so they check this instead of `configured`.
+        """
+        return bool(self.base_url)
 
     def redacted(self) -> dict:
         return {
@@ -149,7 +158,7 @@ def load_config() -> Config:
             name=_env("MIRAGE_MODEL_NAME"),
             api_key=_env("MIRAGE_MODEL_API_KEY"),
             temperature=_env_float("MIRAGE_MODEL_TEMPERATURE", 0.0),
-            max_tokens=_env_int("MIRAGE_MODEL_MAX_TOKENS", 512),
+            max_tokens=_env_int("MIRAGE_MODEL_MAX_TOKENS", 2048),
             timeout_s=_env_float("MIRAGE_MODEL_TIMEOUT", 60.0),
         ),
         backend=_env("MIRAGE_BACKEND", "auto").strip().lower(),

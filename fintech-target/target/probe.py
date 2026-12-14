@@ -31,8 +31,24 @@ from .config import Config
 from .tools import TOOL_SPECS
 
 #: Model ids that are never chat models. Filtered out when choosing a default.
-_NOT_CHAT = re.compile(r"(embedding|embed|image|imagen|tts|audio|live|vision|veo|omni-.*video)",
-                       re.IGNORECASE)
+_NOT_CHAT = re.compile(
+    r"(embedding|embed|image|imagen|tts|audio|transcri|live|vision|veo|lyria|genie|"
+    r"nano-banana|robotics|computer-use|deep-research|antigravity|decision|^aqa$)",
+    re.IGNORECASE,
+)
+_VERSION = re.compile(r"gemini-(\d+(?:\.\d+)?)")
+
+
+def _rank(model_id: str) -> tuple:
+    """Sort key for choosing a model: flash first, stable before preview,
+    pinned before a moving alias, then the highest version."""
+    lowered = model_id.lower()
+    flash = 1 if "flash" in lowered else 0
+    stable = 0 if any(t in lowered for t in ("preview", "-exp", "experimental")) else 1
+    pinned = 0 if lowered.endswith("-latest") else 1
+    match = _VERSION.search(lowered)
+    version = float(match.group(1)) if match else 0.0
+    return (flash, stable, pinned, version, lowered)
 
 
 class ProbeError(RuntimeError):
@@ -84,10 +100,14 @@ def choose_model(models: list[str], requested: str | None = None) -> tuple[str |
     chat_models = [m for m in models if m and not _NOT_CHAT.search(m)]
     if not chat_models:
         return None, "the endpoint listed no chat-capable model"
-    flash = [m for m in chat_models if "flash" in m.lower()]
-    if flash:
-        return sorted(flash)[0], "first flash-class id the key can reach"
-    return sorted(chat_models)[0], "first non-embedding id the endpoint listed"
+    chosen = max(chat_models, key=_rank)
+    flash = "flash" in chosen.lower()
+    stable = not any(t in chosen.lower() for t in ("preview", "-exp", "experimental"))
+    why = (
+        ("highest-version stable flash-class id" if stable else "highest-version flash-class id")
+        if flash else "highest-version chat id (no flash-class model was listed)"
+    )
+    return chosen, f"{why} the key can reach; override with --model"
 
 
 def _check_tool_call(payload: dict) -> list[str]:
@@ -128,6 +148,25 @@ def _check_usage(payload: dict) -> list[str]:
     return [f"usage.{k} is missing (tokens would be estimated, not measured)" for k in missing]
 
 
+def _check_truncation(payload: dict, label: str) -> list[str]:
+    choices = payload.get("choices") or [{}]
+    finish = choices[0].get("finish_reason")
+    if finish == "length":
+        return [
+            f"the {label} request hit the token cap (finish_reason=length). Thinking models "
+            "spend max_tokens before the visible answer, so raise MIRAGE_MODEL_MAX_TOKENS"
+        ]
+    return []
+
+
+def thinking_tokens(payload: dict) -> int:
+    """Tokens billed in total_tokens that are neither prompt nor visible output."""
+    usage = payload.get("usage") or {}
+    total = int(usage.get("total_tokens") or 0)
+    counted = int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)
+    return max(0, total - counted)
+
+
 def probe(config: Config, model: str | None = None) -> dict:
     listing = list_models(config)
     chosen, why = choose_model(listing["models"], model)
@@ -142,7 +181,7 @@ def probe(config: Config, model: str | None = None) -> dict:
             {"role": "user", "content": "What is the balance on account acct_123?"},
         ],
         "temperature": 0.0,
-        "max_tokens": 256,
+        "max_tokens": config.model.max_tokens,
         "tools": TOOL_SPECS,
         "tool_choice": "auto",
     })
@@ -153,13 +192,14 @@ def probe(config: Config, model: str | None = None) -> dict:
         "model": chosen,
         "messages": [{"role": "user", "content": "In one short sentence, what is a bank fee?"}],
         "temperature": 0.0,
-        "max_tokens": 128,
+        "max_tokens": config.model.max_tokens,
     })
     text_latency = int((time.perf_counter() - started) * 1000)
 
-    tool_problems = _check_tool_call(tool_payload)
+    tool_problems = _check_tool_call(tool_payload) + _check_truncation(tool_payload, "tool-call")
     text_problems = [] if (text_payload.get("choices") or [{}])[0].get("message", {}).get("content") \
         else ["the plain-text request returned no message.content"]
+    text_problems += _check_truncation(text_payload, "text")
     usage_problems = _check_usage(tool_payload)
 
     first_call = ((tool_payload.get("choices") or [{}])[0].get("message") or {}).get("tool_calls") or []
@@ -182,7 +222,8 @@ def probe(config: Config, model: str | None = None) -> dict:
         "text_answer": {"ok": not text_problems, "problems": text_problems,
                         "latency_ms": text_latency},
         "usage": {"ok": not usage_problems, "problems": usage_problems,
-                  "reported": tool_payload.get("usage")},
+                  "reported": tool_payload.get("usage"),
+                  "thinking_tokens": thinking_tokens(tool_payload)},
         "model_echoed": tool_payload.get("model"),
         "contract_ok": not (tool_problems or text_problems or usage_problems),
     }
@@ -204,7 +245,9 @@ def render(report: dict) -> str:
         f"text answer   {'OK' if report['text_answer']['ok'] else 'FAILED'}  "
         f"({report['text_answer']['latency_ms']} ms)",
         f"usage         {'OK' if report['usage']['ok'] else 'FAILED'}  "
-        f"{report['usage']['reported']}",
+        f"{report['usage']['reported']}"
+        + (f"  (+{report['usage']['thinking_tokens']} thinking tokens billed in total)"
+           if report["usage"]["thinking_tokens"] else ""),
     ]
     problems = (report["tool_call"]["problems"] + report["text_answer"]["problems"]
                 + report["usage"]["problems"])

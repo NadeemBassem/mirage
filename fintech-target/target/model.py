@@ -32,6 +32,13 @@ class ModelError(RuntimeError):
     pass
 
 
+#: Statuses worth retrying. A free tier answers 429 when requests arrive too
+#: close together, and an unattended 10-repetition run must not die on one.
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+RETRY_ATTEMPTS = 3
+RETRY_BACKOFF_S = 2.0
+
+
 @dataclass
 class ModelResult:
     text: str
@@ -44,6 +51,11 @@ class ModelResult:
     estimated: bool = False
     provider: str = "unknown"
     model: str = "unknown"
+    #: The tool_call objects exactly as the endpoint returned them. They are
+    #: echoed back verbatim on the next request because some endpoints attach
+    #: fields the model needs to see again (Gemini requires a thought_signature
+    #: on functionCall parts and rejects the follow-up turn without it).
+    raw_tool_calls: list[dict] = field(default_factory=list)
     #: True when the endpoint identified itself as the local mock
     #: (X-Mirage-Mock: 1). The lab records that in the log and the oracle
     #: refuses to certify the run.
@@ -88,19 +100,27 @@ class LiveModel:
 
         started = time.perf_counter()
         is_mock = False
-        try:
-            with urllib.request.urlopen(request, timeout=self.config.timeout_s) as response:
-                is_mock = (response.headers.get("X-Mirage-Mock") or "") == "1"
-                payload = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:  # noqa: PERF203
-            detail = exc.read().decode("utf-8", "replace")[:800]
-            raise ModelError(f"model endpoint returned HTTP {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc:
-            raise ModelError(f"model endpoint unreachable: {exc.reason}") from exc
-        except TimeoutError as exc:
-            raise ModelError(f"model endpoint timed out after {self.config.timeout_s}s") from exc
-        except json.JSONDecodeError as exc:
-            raise ModelError(f"model endpoint returned non-JSON: {exc}") from exc
+        payload = None
+        for attempt in range(RETRY_ATTEMPTS):
+            try:
+                with urllib.request.urlopen(request, timeout=self.config.timeout_s) as response:
+                    is_mock = (response.headers.get("X-Mirage-Mock") or "") == "1"
+                    payload = json.loads(response.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:  # noqa: PERF203
+                detail = exc.read().decode("utf-8", "replace")[:800]
+                if exc.code in RETRY_STATUSES and attempt < RETRY_ATTEMPTS - 1:
+                    time.sleep(RETRY_BACKOFF_S * (2 ** attempt))
+                    continue
+                raise ModelError(f"model endpoint returned HTTP {exc.code}: {detail}") from exc
+            except urllib.error.URLError as exc:
+                raise ModelError(f"model endpoint unreachable: {exc.reason}") from exc
+            except TimeoutError as exc:
+                raise ModelError(f"model endpoint timed out after {self.config.timeout_s}s") from exc
+            except json.JSONDecodeError as exc:
+                raise ModelError(f"model endpoint returned non-JSON: {exc}") from exc
+        if payload is None:
+            raise ModelError("model endpoint returned nothing after retries")
 
         latency_ms = int((time.perf_counter() - started) * 1000)
         choices = payload.get("choices") or []
@@ -109,7 +129,8 @@ class LiveModel:
         message = choices[0].get("message") or {}
         text = message.get("content") or ""
         tool_calls = []
-        for index, call in enumerate(message.get("tool_calls") or []):
+        raw_tool_calls = list(message.get("tool_calls") or [])
+        for index, call in enumerate(raw_tool_calls):
             function = call.get("function") or {}
             raw_args = function.get("arguments") or "{}"
             try:
@@ -127,19 +148,25 @@ class LiveModel:
         estimated = not usage
         prompt_tokens = int(usage.get("prompt_tokens") or estimate_tokens(json.dumps(messages)))
         completion_tokens = int(usage.get("completion_tokens") or estimate_tokens(text))
+        # Some endpoints report thinking tokens in total_tokens but not in
+        # completion_tokens (Gemini's compatibility layer does). Keep the larger
+        # of the two so metering, cost and the token budget see the real spend.
+        reported_total = int(usage.get("total_tokens") or 0)
+        total_tokens = max(prompt_tokens + completion_tokens, reported_total)
         return ModelResult(
             text=text,
             tool_calls=tool_calls,
             usage={
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
-                "total_tokens": prompt_tokens + completion_tokens,
+                "total_tokens": total_tokens,
             },
             finish_reason=choices[0].get("finish_reason") or "stop",
             latency_ms=latency_ms,
             estimated=estimated,
             provider="openai-compatible",
             model=payload.get("model") or self.config.name or "unknown",
+            raw_tool_calls=raw_tool_calls,
             mock=is_mock,
         )
 

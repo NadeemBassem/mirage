@@ -163,6 +163,15 @@ class ProbeTest(unittest.TestCase):
     def test_a_flash_model_is_preferred_then_any_chat_model(self):
         self.assertEqual(choose_model(["text-embedding-3", "gpt-4o", "gemini-3-flash"])[0],
                          "gemini-3-flash")
+        # the newest stable flash wins, and a moving "-latest" alias never does
+        self.assertEqual(
+            choose_model(["gemini-2.5-flash", "gemini-3.8-flash", "gemini-flash-latest",
+                          "gemini-3.8-flash-tts", "gemini-4-hydrogen"])[0],
+            "gemini-3.8-flash")
+        # a preview is only chosen when there is no stable alternative
+        self.assertEqual(choose_model(["gemini-3.9-flash-preview", "gemini-3.5-flash"])[0],
+                         "gemini-3.5-flash")
+        self.assertEqual(choose_model(["gemini-3.9-flash-preview"])[0], "gemini-3.9-flash-preview")
         self.assertEqual(choose_model(["text-embedding-3", "gpt-4o"])[0], "gpt-4o")
         self.assertEqual(choose_model(["text-embedding-3"]), (None,
                          "the endpoint listed no chat-capable model"))

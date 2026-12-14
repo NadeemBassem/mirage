@@ -114,8 +114,8 @@ def cmd_models(args: argparse.Namespace) -> int:
     from .probe import ProbeError, list_models
 
     config = load_config()
-    if not config.model.configured:
-        print("no endpoint configured: set MIRAGE_MODEL_BASE_URL and MIRAGE_MODEL_NAME")
+    if not config.model.endpoint_ready:
+        print("no endpoint configured: set MIRAGE_MODEL_BASE_URL")
         return 2
     try:
         listing = list_models(config)
@@ -135,8 +135,8 @@ def cmd_probe_model(args: argparse.Namespace) -> int:
     from .probe import ProbeError, probe, render, write_report
 
     config = load_config()
-    if not config.model.configured:
-        print("no endpoint configured: set MIRAGE_MODEL_BASE_URL and MIRAGE_MODEL_NAME")
+    if not config.model.endpoint_ready:
+        print("no endpoint configured: set MIRAGE_MODEL_BASE_URL")
         return 2
     try:
         report = probe(config, args.model)
