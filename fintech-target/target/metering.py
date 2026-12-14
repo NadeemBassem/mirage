@@ -31,12 +31,18 @@ class Meter:
 
     # -- recording ---------------------------------------------------------
     def record_model_call(
-        self, session_id: str, prompt_tokens: int, completion_tokens: int, estimated: bool
+        self, session_id: str, prompt_tokens: int, completion_tokens: int, estimated: bool,
+        total_tokens: int | None = None,
     ) -> dict:
-        total = int(prompt_tokens) + int(completion_tokens)
+        # output_tokens is everything billed as output: the visible answer plus
+        # any thinking tokens the endpoint folded into total_tokens.
+        prompt_tokens = int(prompt_tokens)
+        completion_tokens = int(completion_tokens)
+        total = max(prompt_tokens + completion_tokens, int(total_tokens or 0))
+        output_tokens = max(completion_tokens, total - prompt_tokens)
         cost = (
             prompt_tokens / 1_000_000 * self.budget.price_input_per_mtok
-            + completion_tokens / 1_000_000 * self.budget.price_output_per_mtok
+            + output_tokens / 1_000_000 * self.budget.price_output_per_mtok
         )
         with self._lock:
             session = self._sessions.setdefault(
