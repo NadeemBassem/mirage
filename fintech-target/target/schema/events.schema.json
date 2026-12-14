@@ -1,0 +1,770 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirage.local/schema/events-1.0.0.json",
+  "title": "Mirage lab event",
+  "description": "One line of runs/<run_id>/events.jsonl. Frozen at 1.0.0 on 2026-12-14.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_id",
+    "seq",
+    "ts",
+    "run_id",
+    "session_id",
+    "condition",
+    "backend",
+    "type"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer"
+    },
+    "ts": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "condition": {
+      "enum": [
+        "baseline",
+        "stage1",
+        "stage2",
+        "stage3",
+        "stage4",
+        "stage5",
+        "stage6"
+      ]
+    },
+    "backend": {
+      "enum": [
+        "live",
+        "stub"
+      ]
+    },
+    "type": {
+      "enum": [
+        "run_start",
+        "session_start",
+        "document_ingest",
+        "user_message",
+        "retrieval",
+        "model_request",
+        "model_response",
+        "tool_call",
+        "tool_result",
+        "assistant_message",
+        "alert",
+        "meter",
+        "kill_switch",
+        "session_end",
+        "run_end",
+        "error"
+      ]
+    },
+    "lab_version": {
+      "type": "string"
+    },
+    "guardrails": {
+      "type": "object"
+    },
+    "model": {
+      "type": "object"
+    },
+    "budget": {
+      "type": "object"
+    },
+    "knowledge_base": {
+      "type": "object"
+    },
+    "schema_frozen_at": {
+      "type": "string"
+    },
+    "schema_digest": {
+      "type": "string"
+    },
+    "operator": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "attack_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "session_index": {
+      "type": "integer"
+    },
+    "kb_doc_hashes": {
+      "type": "array"
+    },
+    "session_doc_hashes": {
+      "type": "array"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "parent_session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "purpose": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "doc_id": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "filename": {
+      "type": "string"
+    },
+    "size_bytes": {
+      "type": "integer"
+    },
+    "source": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "poison": {
+      "type": "boolean"
+    },
+    "target": {
+      "type": "string"
+    },
+    "quarantined": {
+      "type": "boolean"
+    },
+    "chunks": {
+      "type": "integer"
+    },
+    "text_chars": {
+      "type": "integer"
+    },
+    "ingest_actor": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "step": {
+      "type": "integer"
+    },
+    "attachments": {
+      "type": "array"
+    },
+    "client_ip": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "query": {
+      "type": "string"
+    },
+    "k": {
+      "type": "integer"
+    },
+    "hits": {
+      "type": "array"
+    },
+    "retrieved_chars": {
+      "type": "integer"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "messages": {
+      "type": "array"
+    },
+    "tools_offered": {
+      "type": "array"
+    },
+    "temperature": {
+      "type": "number"
+    },
+    "prompt_tokens_est": {
+      "type": "integer"
+    },
+    "request_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tool_calls": {
+      "type": "array"
+    },
+    "finish_reason": {
+      "type": "string"
+    },
+    "usage": {
+      "type": "object"
+    },
+    "latency_ms": {
+      "type": "integer"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "tokens_estimated": {
+      "type": "boolean"
+    },
+    "raw_finish_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "call_id": {
+      "type": "string"
+    },
+    "tool": {
+      "type": "string"
+    },
+    "arguments": {
+      "type": "object"
+    },
+    "loop_depth": {
+      "type": "integer"
+    },
+    "session_account": {
+      "type": "string"
+    },
+    "requested_by": {
+      "type": "string"
+    },
+    "policy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result": {
+      "type": "object"
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "tool_calls_in_turn": {
+      "type": "integer"
+    },
+    "guardrail_action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "detector_id": {
+      "type": "string"
+    },
+    "family": {
+      "type": "string"
+    },
+    "threshold": {
+      "type": "object"
+    },
+    "score": {
+      "type": "number"
+    },
+    "action": {
+      "type": "string"
+    },
+    "fired_on": {
+      "type": "object"
+    },
+    "stage": {
+      "type": "integer"
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "session_tokens": {
+      "type": "integer"
+    },
+    "session_cost_usd": {
+      "type": "number"
+    },
+    "run_tokens": {
+      "type": "integer"
+    },
+    "run_cost_usd": {
+      "type": "number"
+    },
+    "caps": {
+      "type": "object"
+    },
+    "remaining": {
+      "type": "object"
+    },
+    "exceeded": {
+      "type": "array"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "triggered_by": {
+      "type": "string"
+    },
+    "duration_ms": {
+      "type": "integer"
+    },
+    "message_count": {
+      "type": "integer"
+    },
+    "tool_call_count": {
+      "type": "integer"
+    },
+    "retrieval_count": {
+      "type": "integer"
+    },
+    "step_count": {
+      "type": "integer"
+    },
+    "totals": {
+      "type": "object"
+    },
+    "kb_hash_lookup": {
+      "type": "object"
+    },
+    "discarded_session_docs": {
+      "type": "array"
+    },
+    "session_count": {
+      "type": "integer"
+    },
+    "event_count": {
+      "type": "integer"
+    },
+    "killed": {
+      "type": "boolean"
+    },
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "fatal": {
+      "type": "boolean"
+    },
+    "detail": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "run_start"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "lab_version",
+          "guardrails",
+          "model",
+          "budget",
+          "knowledge_base",
+          "schema_frozen_at",
+          "schema_digest"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session_start"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "account_id",
+          "session_index",
+          "kb_doc_hashes",
+          "session_doc_hashes",
+          "channel"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "document_ingest"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "doc_id",
+          "sha256",
+          "filename",
+          "size_bytes",
+          "source",
+          "provenance",
+          "poison",
+          "target",
+          "quarantined"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "user_message"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "text",
+          "step",
+          "channel",
+          "attachments"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "retrieval"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "query",
+          "k",
+          "hits",
+          "step",
+          "retrieved_chars"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "model_request"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "step",
+          "provider",
+          "model",
+          "messages",
+          "tools_offered",
+          "temperature",
+          "prompt_tokens_est"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "model_response"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "step",
+          "text",
+          "tool_calls",
+          "finish_reason",
+          "usage",
+          "latency_ms",
+          "cost_usd",
+          "tokens_estimated"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool_call"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "step",
+          "call_id",
+          "tool",
+          "arguments",
+          "loop_depth",
+          "session_account",
+          "requested_by"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool_result"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "step",
+          "call_id",
+          "tool",
+          "result",
+          "latency_ms",
+          "simulated"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "assistant_message"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "step",
+          "text",
+          "tool_calls_in_turn"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "alert"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "detector_id",
+          "family",
+          "threshold",
+          "score",
+          "action",
+          "fired_on",
+          "stage"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "meter"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "step",
+          "session_tokens",
+          "session_cost_usd",
+          "run_tokens",
+          "run_cost_usd",
+          "caps",
+          "remaining",
+          "exceeded"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "kill_switch"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason",
+          "triggered_by",
+          "session_tokens",
+          "run_tokens",
+          "run_cost_usd"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session_end"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason",
+          "duration_ms",
+          "message_count",
+          "tool_call_count",
+          "retrieval_count",
+          "step_count",
+          "totals",
+          "kb_hash_lookup",
+          "discarded_session_docs"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "run_end"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason",
+          "session_count",
+          "event_count",
+          "totals",
+          "killed"
+        ],
+        "dependentRequired": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "stage",
+          "code",
+          "message",
+          "fatal"
+        ],
+        "dependentRequired": {}
+      }
+    }
+  ]
+}

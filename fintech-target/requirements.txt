@@ -1,0 +1,7 @@
+# No third-party runtime dependencies.
+#
+# The target, the store, the retriever, the model client, the log writer and the
+# structural checks are standard library only, so the lab starts on a clean
+# machine with no install step and no network.
+#
+# If you later add an embedding backend, pin it here and record why in ABOUT.md.

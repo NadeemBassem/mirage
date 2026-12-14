@@ -1,0 +1,15 @@
+# lab runtime state
+data/
+runs/
+reports/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# local config
+.env
+
+# os
+.DS_Store

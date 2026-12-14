@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "frozen_at": "2026-12-14",
+  "schema_sha256": "7191925cbf264a615bde3ddb941881f521190e942f0dd3bd35849268bd2ff76d",
+  "spec_digest": "b005e8408461ab2f7b9d5f2e69f9a61c6360c05b4f04ab3251eccdd20e0b3777",
+  "event_types": [
+    "run_start",
+    "session_start",
+    "document_ingest",
+    "user_message",
+    "retrieval",
+    "model_request",
+    "model_response",
+    "tool_call",
+    "tool_result",
+    "assistant_message",
+    "alert",
+    "meter",
+    "kill_switch",
+    "session_end",
+    "run_end",
+    "error"
+  ],
+  "reserved_types": [
+    "alert"
+  ]
+}
