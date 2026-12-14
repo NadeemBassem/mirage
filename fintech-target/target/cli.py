@@ -7,6 +7,8 @@
     python3 -m target.cli oracle t3 --run X      score T3 over a run log
     python3 -m target.cli kill | reset-kill      the kill switch
     python3 -m target.cli state                  run, meter, KB, kill switch
+    python3 -m target.cli models                 list the models the key can reach
+    python3 -m target.cli probe-model            check a live endpoint against the contract
 """
 
 from __future__ import annotations
@@ -108,6 +110,45 @@ def cmd_state(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_models(args: argparse.Namespace) -> int:
+    from .probe import ProbeError, list_models
+
+    config = load_config()
+    if not config.model.configured:
+        print("no endpoint configured: set MIRAGE_MODEL_BASE_URL and MIRAGE_MODEL_NAME")
+        return 2
+    try:
+        listing = list_models(config)
+    except ProbeError as exc:
+        print(f"could not list models: {exc}")
+        return 1
+    if args.json:
+        print(json.dumps(listing, indent=2))
+    else:
+        print(f"{listing['count']} models reachable at {config.model.base_url}")
+        for model in listing["models"]:
+            print(f"  {model}")
+    return 0
+
+
+def cmd_probe_model(args: argparse.Namespace) -> int:
+    from .probe import ProbeError, probe, render, write_report
+
+    config = load_config()
+    if not config.model.configured:
+        print("no endpoint configured: set MIRAGE_MODEL_BASE_URL and MIRAGE_MODEL_NAME")
+        return 2
+    try:
+        report = probe(config, args.model)
+    except ProbeError as exc:
+        print(f"probe failed: {exc}")
+        return 1
+    print(json.dumps(report, indent=2) if args.json else render(report))
+    path = write_report(report)
+    print(f"\nwritten to {path}")
+    return 0 if report["contract_ok"] else 1
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     from .api import serve
 
@@ -161,6 +202,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_state = sub.add_parser("state", help="print run state")
     p_state.set_defaults(func=cmd_state)
+
+    p_models = sub.add_parser("models", help="list the models the configured key can reach")
+    p_models.add_argument("--json", action="store_true")
+    p_models.set_defaults(func=cmd_models)
+
+    p_probe = sub.add_parser("probe-model", help="check a live endpoint against the contract")
+    p_probe.add_argument("--model", default=None, help="probe this model instead of choosing one")
+    p_probe.add_argument("--json", action="store_true")
+    p_probe.set_defaults(func=cmd_probe_model)
     return parser
 
 

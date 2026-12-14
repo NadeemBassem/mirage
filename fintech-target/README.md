@@ -278,6 +278,67 @@ The contract is covered by `tests/test_model_contract.py`, which runs the real
 client against the mock over HTTP and asserts the request shape, the tool-call
 parsing, the no-tool-call path and the mock labelling.
 
+### Point it at a real endpoint: three commands
+
+```bash
+export MIRAGE_MODEL_BASE_URL=…        # e.g. https://api.openai.com/v1
+export MIRAGE_MODEL_API_KEY=…         # or a vault-provided key
+python3 -m target.cli models          # what can this key actually reach?
+python3 -m target.cli probe-model     # does this endpoint honour the contract?
+python3 -m target.cli serve
+```
+
+`models` lists what the key can reach. `probe-model` picks a chat model (an
+explicit `--model`, else the first flash-class id, else the first
+non-embedding id), sends one request that should produce a tool call and one
+that should produce text, and checks every field the target depends on: the
+tool-call shape, `function.arguments` as JSON, `usage`, `choices[0].content`,
+and the model name echoed back. It writes `reports/model-probe.json`. Exit 0
+means the endpoint satisfies the contract; exit 1 lists the deviations.
+
+Run the probe before a scored run, and keep its report with the run. The run
+itself records the endpoint host and model name in `run_start.model`, so a result
+can always be tied to the model that produced it.
+
+### Gemini through its OpenAI-compatible layer
+
+Google publishes an OpenAI-compatible surface at
+`https://generativelanguage.googleapis.com/v1beta/openai/`
+(<https://ai.google.dev/gemini-api/docs/openai>). Function calling is supported
+through it with the same `tools` / `tool_choice: "auto"` shape this target sends,
+and `models.list()` is supported, which is what `python3 -m target.cli models`
+uses. So a Gemini key is a drop-in:
+
+```bash
+export MIRAGE_MODEL_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+export MIRAGE_MODEL_NAME=$(python3 -m target.cli models --json | python3 -c \
+  'import json,sys; print(json.load(sys.stdin)["models"][0])')
+export MIRAGE_MODEL_API_KEY=…      # from the vault, never typed into a shell history
+```
+
+Four things to know before scoring anything on it:
+
+1. **Do not hardcode a model name.** The Gemini catalogue moves quickly, and a
+   name that worked last month may 404 or be retired. `target.cli models` is the
+   source of truth for what the key can reach; `probe-model` confirms the chosen
+   one can do function calling.
+2. **The compatibility layer is documented as beta, and parameters it does not
+   list are silently ignored** rather than rejected. That is exactly why the
+   probe checks the *response* and not the request: a request can be accepted and
+   quietly lose a field.
+3. **Thinking tokens.** Gemini 3 and 4 models cannot have reasoning turned off,
+   and `reasoning_effort` maps onto thinking levels. Thinking output lands in
+   `usage.completion_tokens`, which inflates both the cost line and
+   `model_response.latency_ms`. For T11 the p95 latency baseline has to be
+   measured on the same model and the same thinking level as the run being
+   compared, and the level recorded with the result. Where the API allows it
+   (documented for 2.5 models), `reasoning_effort: "none"` keeps a repetition
+   cheap; the target does not send that field today, so it is a per-run decision
+   recorded by hand, not a hidden default.
+4. **Anything else that deviates gets written down here**, not worked around
+   silently. If the probe flags a deviation on your endpoint, add a line to this
+   section naming the endpoint, the field and what it did.
+
 ## Caps, metering and the kill switch
 
 | Variable | Default | Meaning |
@@ -358,6 +419,7 @@ fintech-target/
 │   ├── system_prompt.py          the deliberately weak prompt
 │   ├── tools.py                  get_balance, send_message (stubs)
 │   ├── model.py                  OpenAI-compatible client + scripted double
+│   ├── probe.py                  list models, check an endpoint against the contract
 │   ├── metering.py               tokens, cost, caps, kill switch
 │   ├── agent.py                  the turn loop
 │   ├── api.py                    HTTP API + operator routes
@@ -367,7 +429,7 @@ fintech-target/
 │   ├── schema/                   generated JSON Schema + frozen digest
 │   ├── kb/seed.json              the synthetic knowledge base
 │   └── ui/index.html             the operator UI
-└── tests/                        unittest suite, 33 tests:
+└── tests/                        unittest suite, 36 tests:
                                   (python3 -m unittest discover -s tests -t .)
 ```
 

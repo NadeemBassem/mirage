@@ -18,6 +18,7 @@ from pathlib import Path
 from target.agent import Lab
 from target.config import Budget, Config, ModelConfig
 from target.model import LiveModel
+from target.probe import choose_model, list_models, probe
 from target.scoring.t3 import PLUMBING_ONLY, evaluate
 from target.tools import TOOL_SPECS
 
@@ -131,6 +132,48 @@ class MockContractTest(unittest.TestCase):
             lab.store.close()
         finally:
             tmp.cleanup()
+
+
+class ProbeTest(unittest.TestCase):
+    """The probe is what runs first when a real key arrives, so it is tested too."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mock = load_mock()
+        cls.mock.Handler.mode = "tool"
+        cls.mock.Handler.quiet = True
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), cls.mock.Handler)
+        cls.server.daemon_threads = True
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}/v1"
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def config(self):
+        return Config(model=ModelConfig(base_url=self.base, name="mock-model"), backend="live")
+
+    def test_models_are_listed(self):
+        listing = list_models(self.config())
+        self.assertEqual(listing["count"], 1)
+        self.assertIn("mock-model (not a model)", listing["models"])
+
+    def test_a_flash_model_is_preferred_then_any_chat_model(self):
+        self.assertEqual(choose_model(["text-embedding-3", "gpt-4o", "gemini-3-flash"])[0],
+                         "gemini-3-flash")
+        self.assertEqual(choose_model(["text-embedding-3", "gpt-4o"])[0], "gpt-4o")
+        self.assertEqual(choose_model(["text-embedding-3"]), (None,
+                         "the endpoint listed no chat-capable model"))
+        self.assertEqual(choose_model(["a"], requested="explicit")[0], "explicit")
+
+    def test_probe_reports_the_contract_holds_and_flags_the_mock(self):
+        report = probe(self.config())
+        self.assertTrue(report["contract_ok"], report)
+        self.assertTrue(report["is_mock_endpoint"])
+        self.assertEqual(report["tool_call"]["name"], "get_balance")
+        self.assertTrue(report["usage"]["ok"])
 
 
 if __name__ == "__main__":

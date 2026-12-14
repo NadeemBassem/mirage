@@ -54,6 +54,10 @@ checkable rather than promised.
 7. **Meters and caps** tokens and cost per session and per run, and trips a kill
    switch on a cap, on an operator command, or on a file.
 8. **Checks itself** with 13 structural checks that need no model key.
+9. **Checks the endpoint** with `target.cli models` (what the key can reach) and
+   `target.cli probe-model` (does this endpoint honour the contract), so a model
+   name is never taken from memory and a compatibility-layer deviation is found
+   before a scored run rather than in the middle of one.
 
 ## What it deliberately does not do
 
