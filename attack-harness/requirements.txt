@@ -1,0 +1,7 @@
+# The harness itself is standard library only.
+# PyRIT is optional: with it, every prompt is delivered through
+# pyrit.prompt_target.HTTPTarget and T7's payloads come from pyrit.converter.
+# Without it, the same techniques run through the plain HTTP client.
+#
+# PyRIT 1.1 is the last line that supports Python 3.10; 1.2 requires 3.11+.
+pyrit==1.1.0

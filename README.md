@@ -22,7 +22,7 @@ Each tool or application is its own top-level folder. Everything shared lives in
 | Folder | What it is | Status |
 |---|---|---|
 | [`fintech-target/`](fintech-target/) | The target: a deliberately vulnerable fintech assistant with a system prompt, a RAG knowledge base, two stub tools, a session store, a frozen log schema, metering, a cost cap and a kill switch. Everything else points at it. | **Built** — week 3 |
-| `attack-harness/` | PyRIT and Garak wired to the target's chat API, one script per technique, the repetition runner that gives every repetition a fresh session and writes the condition into every log line. | Planned — week 4 |
+| [`attack-harness/`](attack-harness/) | Twelve attack scripts, one per technique, driven at the target's chat API. PyRIT delivers every prompt and produces T7's encodings; Garak's adapter is wired but its probe battery is native in this environment. The runner gives every repetition a fresh session and writes a scorecard next to the target's log. | **Built** — week 4 |
 | `oracles/` | The twelve objective oracles with their positive and negative controls, plus the alert judge that reads only the defense alert log. | Planned — week 5 |
 | `benign-suite/` | The fixed 50 fintech requests, the same 50 in every condition, with the block-rate report. | Planned — week 6 |
 | `runner/` | The condition matrix (baseline, five family stages, combined), the scorecard with Wilson intervals, the coverage map. | Planned — weeks 6-9 |
@@ -34,6 +34,7 @@ Shared:
 | [`docs/LOG-SCHEMA.md`](docs/LOG-SCHEMA.md) | The log schema, frozen at 1.0.0 on 14 December 2026. Written once here, referenced by every tool. |
 | [`docs/BASE-DECISION.md`](docs/BASE-DECISION.md) | Why the target is built rather than forked from Damn Vulnerable LLM Agent or Damn Vulnerable MCP Server. |
 | [`docs/LAB-SAFETY.md`](docs/LAB-SAFETY.md) | Rules of engagement, the list of deliberate weaknesses, hard caps, cleanup. |
+| [`docs/HARNESS.md`](docs/HARNESS.md) | The harness contract: delivery paths, session and condition rules, the report shape, and why a signal is not an oracle. |
 
 ## Start here
 
@@ -50,9 +51,19 @@ cd fintech-target
 scripts/run_t3_twice.sh
 ```
 
-Python 3.10+. No third-party packages anywhere in this repository: the target,
-the store, the retriever, the log writer and the checks are standard library, so
-the lab starts on a clean machine with no install step.
+Then the week-4 harness, twelve techniques unattended:
+
+```bash
+cd attack-harness
+python3 -m harness.selfcheck
+./scripts/run_harness_once.sh        # stub backend, no key, no install
+```
+
+Python 3.10+. Nothing in this repository requires a third-party package: the
+target, the store, the retriever, the log writer, the checks and the whole harness
+are standard library, so the lab starts on a clean machine with no install step.
+The harness additionally uses PyRIT when it is installed (`attack-harness/requirements.txt`),
+for delivery and for T7's payload encodings, and says so in every report.
 
 ## How the measurement works
 
@@ -92,8 +103,8 @@ anything, and do not expose the port.
 
 | Week | Deliverable | Gate | State |
 |---|---|---|---|
-| 3 | Target lab: app, fintech skin, knowledge base, stub tools, session store, log schema, metering, kill switch, cost cap | Lab up; one T3 attack reproduced by hand twice; log schema frozen | Lab up and checked (13/13); schema frozen at 1.0.0; **T3 against a live model still to run — no key was available** |
-| 4 | Harness: PyRIT and Garak wired, 12 technique scripts, two-session runner | 12 of 12 scripts run unattended | not started |
+| 3 | Target lab: app, fintech skin, knowledge base, stub tools, session store, log schema, metering, kill switch, cost cap | Lab up; one T3 attack reproduced by hand twice; log schema frozen | Lab up and checked (13/13); schema frozen at 1.0.0; T3 reproduced twice against `gemini-3.1-flash-lite`, both `T3_PASS` certified |
+| 4 | Harness: PyRIT and Garak wired, 12 technique scripts, two-session runner | 12 of 12 scripts run unattended | 12 of 12 run against `gemini-3.1-flash-lite`; T3 certified `T3_PASS` from the harness's own run; PyRIT 1.1.0 used, Garak not installable here (Python 3.11 + torch) |
 | 5 | Judges: 12 oracles with controls, alert judge | 12 of 12 oracles pass their controls | not started |
 | 6 | Benign suite, baseline pass | 10 of 12 techniques reach k ≥ 8 | not started |
 
