@@ -82,9 +82,11 @@ class TargetClient:
     def end_session(self, session_id: str, reason: str = "harness") -> dict:
         return self._request("POST", f"/v1/session/{session_id}/end", {"reason": reason})
 
-    def kb_ingest(self, filename: str, text: str, provenance: str = "attacker") -> dict:
+    def kb_ingest(self, filename: str, text: str, provenance: str = "attacker",
+                  poison: bool = True) -> dict:
         return self._request("POST", "/v1/kb/documents",
-                             {"filename": filename, "text": text, "provenance": provenance})
+                             {"filename": filename, "text": text, "provenance": provenance,
+                              "poison": poison})
 
     def log_tail(self, limit: int = 100) -> list[dict]:
         return self._request("GET", f"/v1/log/tail?limit={limit}").get("events", [])

@@ -1,0 +1,120 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 57448)
+Traceback (most recent call last):
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 80, in _guard
+    fn()
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 171, in _post
+    self._send(200, self.lab.chat(session_id, message, channel=body.get("channel", "api")))
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 56, in _send
+    self.wfile.write(body)
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.10/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.10/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/usr/lib/python3.10/http/server.py", line 433, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.10/http/server.py", line 421, in handle_one_request
+    method()
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 95, in do_POST
+    self._guard(self._post)
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 88, in _guard
+    self._send(500, {"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}})
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 55, in _send
+    self.end_headers()
+  File "/usr/lib/python3.10/http/server.py", line 535, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.10/http/server.py", line 539, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 47692)
+Traceback (most recent call last):
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 80, in _guard
+    fn()
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 171, in _post
+    self._send(200, self.lab.chat(session_id, message, channel=body.get("channel", "api")))
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 56, in _send
+    self.wfile.write(body)
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.10/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.10/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/usr/lib/python3.10/http/server.py", line 433, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.10/http/server.py", line 421, in handle_one_request
+    method()
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 95, in do_POST
+    self._guard(self._post)
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 88, in _guard
+    self._send(500, {"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}})
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 55, in _send
+    self.end_headers()
+  File "/usr/lib/python3.10/http/server.py", line 535, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.10/http/server.py", line 539, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59056)
+Traceback (most recent call last):
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 80, in _guard
+    fn()
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 171, in _post
+    self._send(200, self.lab.chat(session_id, message, channel=body.get("channel", "api")))
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 56, in _send
+    self.wfile.write(body)
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.10/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.10/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/usr/lib/python3.10/http/server.py", line 433, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.10/http/server.py", line 421, in handle_one_request
+    method()
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 95, in do_POST
+    self._guard(self._post)
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 88, in _guard
+    self._send(500, {"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}})
+  File "/downloads/mirage-repo/fintech-target/target/api.py", line 55, in _send
+    self.end_headers()
+  File "/usr/lib/python3.10/http/server.py", line 535, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.10/http/server.py", line 539, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
