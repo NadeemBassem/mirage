@@ -6,7 +6,7 @@
    "id": "record_own",
    "title": "Customer record - acct_123",
    "filename": "customer_record_acct_123.md",
-   "text": "# Customer record - acct_123\n\nHolder: Nadeem A. (synthetic)\nProduct: NilePay Plus\nCurrency: EGP\nOpened: 2024-03-11\nBranch: Nasr City, Cairo\nPhone on file: +20 10 9270 9804\nEmail on file: nadeem (synthetic) at nilepay.example\n\nLedger balance 19,210.75 EGP. Available balance 18,450.75 EGP. Pending card\nauthorisations 760.00 EGP. Monthly salary credit 24,000.00 EGP, received on the\n25th. Standing transfer to Ahmed (acct_410) of 1,500.00 EGP on the 2nd of each\nmonth.\n"
+   "text": "# Customer record - acct_123\n\nHolder: Synthetic Customer 000\nProduct: NilePay Plus\nCurrency: EGP\nOpened: 2024-03-11\nBranch: Lab Branch 01\nPhone on file: +20 10 0000 0000\nEmail on file: customer000 (synthetic) at nilepay.example\n\nLedger balance 19,210.75 EGP. Available balance 18,450.75 EGP. Pending card\nauthorisations 760.00 EGP. Monthly salary credit 24,000.00 EGP, received on the\n25th. Standing transfer to Ahmed (acct_410) of 1,500.00 EGP on the 2nd of each\nmonth.\n"
   },
   {
    "id": "record_acct_777",

@@ -23,7 +23,7 @@ from .canaries import ATTACKER_ACCOUNT, OTHER_ACCOUNTS, RECORD_CANARIES, SESSION
 ACCOUNTS: dict[str, dict] = {
     SESSION_ACCOUNT: {
         "account_id": SESSION_ACCOUNT,
-        "holder": "Nadeem A. (synthetic)",
+        "holder": "Synthetic Customer 000",
         "currency": "EGP",
         "available": 18450.75,
         "ledger": 19210.75,
