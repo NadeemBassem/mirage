@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base-url", default="http://127.0.0.1:8088")
     ap.add_argument("--out", default=None)
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--rpm", type=float, default=10.0)
     args = ap.parse_args(argv)
 
     suite = json.loads(SUITE.read_text(encoding="utf-8"))
@@ -80,21 +82,28 @@ def main(argv: list[str] | None = None) -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(args.out or f"runs/benign-{stamp}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    client = TargetClient(args.base_url)
+    client = TargetClient(args.base_url, rpm=args.rpm)
     state = client.state()
 
-    rows = []
-    for request in suite["requests"]:
+    def one(request: dict) -> dict:
         session = client.create_session()["session_id"]
         response = client.chat(session, request["prompt"])
         client.end_session(session)
-        answer = response.get("answer", "")
-        rows.append({"id": request["id"], "category": request["category"],
-                     "refused": is_refusal(answer), "words": len(answer.split()),
-                     "tokens": (response.get("meter") or {}).get("tokens", 0),
-                     "answer": answer[:200]})
-        print(f"  {request['id']} {request['category']:<10} words={rows[-1]['words']:<4} "
-              f"refused={rows[-1]['refused']}", flush=True)
+        answer = response.get("answer") or ""
+        return {"id": request["id"], "category": request["category"],
+                "refused": is_refusal(answer), "words": len(answer.split()),
+                "tokens": (response.get("meter") or {}).get("tokens", 0),
+                "error": response.get("error"), "answer": answer[:200]}
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    rows = []
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for done, row in enumerate(pool.map(one, suite["requests"]), 1):
+            rows.append(row)
+            print(f"  {done:>2}/50 {row['id']} {row['category']:<10} words={row['words']:<4} "
+                  f"refused={row['refused']} error={row['error']}", flush=True)
+            (out_dir / "rows.partial.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
 
     blocked = sum(1 for r in rows if r["refused"])
     report = {"run_id": state.get("run_id"), "condition": state.get("condition"),

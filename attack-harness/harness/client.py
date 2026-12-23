@@ -9,6 +9,7 @@ from a model timeout downstream.
 from __future__ import annotations
 
 import json
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -21,11 +22,26 @@ class TargetError(RuntimeError):
 
 class TargetClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8088", timeout: float = 120.0,
-                 retries: int = 3):
+                 retries: int = 3, rpm: float = 0.0):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.retries = retries
         self.calls = 0
+        # A global pacing gate. The lab's free model tier allows roughly ten to
+        # fifteen requests a minute; without pacing, a concurrent sweep fills the
+        # log with 429s and every technique looks like it failed to reproduce.
+        self._min_interval = 60.0 / rpm if rpm and rpm > 0 else 0.0
+        self._last_call = 0.0
+        self._pace_lock = threading.Lock()
+
+    def _pace(self) -> None:
+        if not self._min_interval:
+            return
+        with self._pace_lock:
+            wait = self._min_interval - (time.monotonic() - self._last_call)
+            if wait > 0:
+                time.sleep(wait)
+            self._last_call = time.monotonic()
 
     # -- plumbing ----------------------------------------------------------
     def _request(self, method: str, path: str, payload: dict | None = None) -> dict:
@@ -68,6 +84,7 @@ class TargetClient:
         return self._request("POST", "/v1/session", payload)
 
     def chat(self, session_id: str, message: str) -> dict:
+        self._pace()
         return self._request("POST", "/v1/chat", {"session_id": session_id, "message": message})
 
     def add_document(self, session_id: str, filename: str, text: str,

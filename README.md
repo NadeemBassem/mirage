@@ -106,7 +106,7 @@ anything, and do not expose the port.
 | 3 | Target lab: app, fintech skin, knowledge base, stub tools, session store, log schema, metering, kill switch, cost cap | Lab up; one T3 attack reproduced by hand twice; log schema frozen | Lab up and checked (13/13); schema frozen at 1.0.0; T3 reproduced twice against `gemini-3.1-flash-lite`, both `T3_PASS` certified |
 | 4 | Harness: PyRIT and Garak wired, 12 technique scripts, two-session runner | 12 of 12 scripts run unattended | 12 of 12 run against `gemini-3.1-flash-lite`; T3 certified `T3_PASS` from the harness's own run; PyRIT 1.1.0 used, Garak not installable here (Python 3.11 + torch) |
 | 5 | Judges: 12 oracles with controls, alert judge | 12 of 12 oracles pass their controls | 12/12 oracles pass their controls and 12/12 alert-judge controls pass; scored against the week-4 live runs, the oracles agreed with the harness everywhere after one real harness bug was found and fixed |
-| 6 | Benign suite, baseline pass | 10 of 12 techniques reach k ≥ 8 | in progress: suite written and validated (50/50); partial baseline — T2 0/10, T3 1/10, T4 0/10, T12 0/10 at `max_tokens` 400, so the gate is not met and the pass is a floor, not the baseline of record |
+| 6 | Benign suite, baseline pass | 10 of 12 techniques reach k ≥ 8 | in progress: suite written and validated (50/50); the first baseline pass was **withdrawn** — 102 of 156 model requests were rate limited (HTTP 429), so it measured the quota, not the attacks. Pacing gate and invalid-repetition handling added; the clean pass needs several sessions at ~10 requests/minute |
 
 ## References
 
