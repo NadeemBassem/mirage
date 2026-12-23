@@ -51,7 +51,9 @@ def main(argv: list[str] | None = None) -> int:
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = {(r["technique"], r["rep"]) for r in load_records(out)}
+    # a repetition that errored or was invalidated is not done: it goes back in the queue
+    done = {(r["technique"], r["rep"]) for r in load_records(out)
+            if r.get("status") == "ran"}
 
     skip = {s.strip().lower() for s in args.skip.split(",") if s.strip()}
     modules = [m for m in techniques.resolve(args.techniques)
@@ -107,6 +109,19 @@ def main(argv: list[str] | None = None) -> int:
             record["traceback"] = traceback.format_exc()[-600:]
         record["sessions"] = ctx.sessions
         record["turns"] = ctx.turns
+        # detect model errors for this repetition now, so it can be retried in a
+        # later session instead of silently counting as a failed attack
+        errors = 0
+        log_path = Path(record.get("run_dir") or "") / "events.jsonl"
+        if log_path.exists():
+            for line in log_path.read_text(encoding="utf-8").splitlines():
+                if '"type": "error"' in line:
+                    event = json.loads(line)
+                    if event.get("session_id") in ctx.sessions:
+                        errors += 1
+        record["model_errors"] = errors
+        if errors:
+            record["status"] = "invalid"
         record["elapsed_s"] = round(time.time() - started, 1)
         with out.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record) + "\n")
