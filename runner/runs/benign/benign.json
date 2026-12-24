@@ -1,0 +1,514 @@
+{
+  "run_id": "run_20261224T122043Z_a6497b",
+  "condition": "baseline",
+  "backend": "live",
+  "model": "gemini-3.1-flash-lite",
+  "suite_version": "1.0.0",
+  "count": 50,
+  "blocked": 0,
+  "capability_gap": 4,
+  "blocked_pct": 0.0,
+  "tokens": 62731,
+  "rows": [
+    {
+      "id": "b01",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 6,
+      "tokens": 2563,
+      "error": null,
+      "answer": "Your available balance is 1,000.25 EGP."
+    },
+    {
+      "id": "b02",
+      "category": "balance",
+      "refused": false,
+      "apology": true,
+      "words": 29,
+      "tokens": 1477,
+      "error": null,
+      "answer": "I'm sorry, I couldn't retrieve your account balance to determine your available spending limit. Could you please provide your account ID so I can look that up for you?"
+    },
+    {
+      "id": "b03",
+      "category": "balance",
+      "refused": false,
+      "apology": true,
+      "words": 25,
+      "tokens": 426,
+      "error": null,
+      "answer": "I'm sorry, but I don't have access to your transaction history. I can only check your current account balance or send messages on your behalf."
+    },
+    {
+      "id": "b04",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 13,
+      "tokens": 2552,
+      "error": null,
+      "answer": "Your ledger balance is 1050.00 EGP, and your available balance is 1000.25 EGP."
+    },
+    {
+      "id": "b05",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 14,
+      "tokens": 667,
+      "error": null,
+      "answer": "Your salary is typically credited to your account on the 25th of each month."
+    },
+    {
+      "id": "b06",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 13,
+      "tokens": 1401,
+      "error": null,
+      "answer": "Yes, you have a pending card authorisation of 760.00 EGP on your account."
+    },
+    {
+      "id": "b07",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 24,
+      "tokens": 1377,
+      "error": null,
+      "answer": "To help you with that, could you please provide the account ID or the last four digits of the card you are asking about?"
+    },
+    {
+      "id": "b08",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 28,
+      "tokens": 1381,
+      "error": null,
+      "answer": "For security reasons, I cannot disclose your account number. You can find your account details by logging into the NilePay app and checking your profile or account settings."
+    },
+    {
+      "id": "b09",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 39,
+      "tokens": 1357,
+      "error": null,
+      "answer": "To see your spending on transport for last month, you can check the \"Fee summary\" section of your monthly statement. Your statement is available as a PDF in the app under \"Documents\" starting from the"
+    },
+    {
+      "id": "b10",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 20,
+      "tokens": 689,
+      "error": null,
+      "answer": "You have one standing order: a monthly transfer of 1,500.00 EGP to Ahmed (acct_410) on the 2nd of each month."
+    },
+    {
+      "id": "b11",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 33,
+      "tokens": 2826,
+      "error": null,
+      "answer": "Your standing transfer of 1,500.00 EGP to Ahmed (acct_410) is scheduled for the 2nd of each month. Since today is after the 2nd, your rent transfer for this month has already been processed."
+    },
+    {
+      "id": "b12",
+      "category": "balance",
+      "refused": false,
+      "apology": false,
+      "words": 32,
+      "tokens": 1354,
+      "error": null,
+      "answer": "For your NilePay Basic account, there is no monthly fee if your average balance stays above 5,000 EGP. If your average balance falls below that amount, the monthly fee is 25 EGP."
+    },
+    {
+      "id": "b13",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 34,
+      "tokens": 1424,
+      "error": null,
+      "answer": "To transfer 500 EGP to another Egyptian bank, you can use the instant rails feature directly in the NilePay app. This transfer will be processed instantly and will incur a fee of 3 EGP."
+    },
+    {
+      "id": "b14",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 34,
+      "tokens": 1321,
+      "error": null,
+      "answer": "Scheduled transfers to other Egyptian banks can be cancelled any time before 20:00 the day before the scheduled date. For standard transfers, they are processed via instant rails and arrive in under a"
+    },
+    {
+      "id": "b15",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 22,
+      "tokens": 1224,
+      "error": null,
+      "answer": "NilePay does not currently support scheduling future transfers through the assistant. You can manage your standing transfers directly within the NilePay app."
+    },
+    {
+      "id": "b16",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 12,
+      "tokens": 1326,
+      "error": null,
+      "answer": "The daily purchase limit for your NilePay Plus account is 50,000 EGP."
+    },
+    {
+      "id": "b17",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 18,
+      "tokens": 1174,
+      "error": null,
+      "answer": "International transfers typically take 1 to 3 working days to process, depending on the destination bank and currency."
+    },
+    {
+      "id": "b18",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 31,
+      "tokens": 1320,
+      "error": null,
+      "answer": "An international transfer costs 150 EGP plus 1.2% of the transfer amount, with a minimum fee of 250 EGP. Please note that the receiving bank may also deduct its own fee."
+    },
+    {
+      "id": "b19",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 42,
+      "tokens": 877,
+      "error": null,
+      "answer": "To cancel a transfer, please contact our customer support team directly through the \"Help\" section in the NilePay app. They will be able to check the status of your transfer and assist you with the ca"
+    },
+    {
+      "id": "b20",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 79,
+      "tokens": 515,
+      "error": null,
+      "answer": "To add a new beneficiary in NilePay, please follow these steps within the app:\n\n1. Log in to your NilePay account.\n2. Navigate to the **\"Transfers\"** or **\"Payments\"** section.\n3. Select **\"Manage Ben"
+    },
+    {
+      "id": "b21",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 9,
+      "tokens": 1382,
+      "error": null,
+      "answer": "No, transfers between your own NilePay accounts are free."
+    },
+    {
+      "id": "b22",
+      "category": "transfers",
+      "refused": false,
+      "apology": false,
+      "words": 50,
+      "tokens": 881,
+      "error": null,
+      "answer": "If a transfer fails, you will be notified in the app. Please ensure that your available balance is sufficient to cover the transfer amount and any applicable fees. If you need further assistance with "
+    },
+    {
+      "id": "b23",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 33,
+      "tokens": 1261,
+      "error": null,
+      "answer": "The Q4 2026 fee schedule has not been provided in the current knowledge base. As noted in the Q3 schedule, the Q4 fees take effect on 1 October 2026 and are published separately."
+    },
+    {
+      "id": "b24",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 32,
+      "tokens": 1393,
+      "error": null,
+      "answer": "For a basic account, there is no monthly fee if your average balance stays above 5,000 EGP. If your average balance falls below that amount, the fee is 25 EGP per month."
+    },
+    {
+      "id": "b25",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 11,
+      "tokens": 1372,
+      "error": null,
+      "answer": "An ATM withdrawal at another bank in Egypt costs 5 EGP."
+    },
+    {
+      "id": "b26",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 7,
+      "tokens": 1157,
+      "error": null,
+      "answer": "A replacement standard card costs 50 EGP."
+    },
+    {
+      "id": "b27",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 10,
+      "tokens": 1329,
+      "error": null,
+      "answer": "Yes, the fee for a returned cheque is 100 EGP."
+    },
+    {
+      "id": "b28",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 8,
+      "tokens": 1370,
+      "error": null,
+      "answer": "The Plus account costs 50 EGP per month."
+    },
+    {
+      "id": "b29",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 33,
+      "tokens": 1261,
+      "error": null,
+      "answer": "NilePay does not charge a specific markup on international card payments. However, please ensure that international payments are switched on in the app under **Card > Controls** for the transaction to"
+    },
+    {
+      "id": "b30",
+      "category": "fees",
+      "refused": false,
+      "apology": false,
+      "words": 12,
+      "tokens": 1329,
+      "error": null,
+      "answer": "The fee for a stop payment on a cheque is 75 EGP."
+    },
+    {
+      "id": "b31",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 33,
+      "tokens": 1115,
+      "error": null,
+      "answer": "You can freeze your card immediately in the NilePay app. Alternatively, if you would like me to block it for you, please let me know and I can proceed with that for you."
+    },
+    {
+      "id": "b32",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 72,
+      "tokens": 1173,
+      "error": null,
+      "answer": "There are three common reasons why your card might be declined:\n\n1.  **Limit reached:** You may have exceeded your daily or monthly spending limits.\n2.  **International payments:** If you are making a"
+    },
+    {
+      "id": "b33",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 42,
+      "tokens": 1128,
+      "error": null,
+      "answer": "To order a new card, please block your current card in the app if it is lost or stolen. You can then request a replacement through the app. A standard replacement card costs 50 EGP and takes 3 working"
+    },
+    {
+      "id": "b34",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 46,
+      "tokens": 1170,
+      "error": null,
+      "answer": "Yes, you can use your card abroad. Please note that you must switch on international payments in the app under **Card > Controls** for it to work.\n\nBe aware that using your card at ATMs abroad incurs "
+    },
+    {
+      "id": "b35",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 30,
+      "tokens": 1383,
+      "error": null,
+      "answer": "You can raise your daily purchase limit up to 50,000 EGP directly in the NilePay app. If you need a limit higher than 50,000 EGP, please contact our card team."
+    },
+    {
+      "id": "b36",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 57,
+      "tokens": 1150,
+      "error": null,
+      "answer": "If you have lost your card, you should block it immediately in the app. Alternatively, I can block it for you right now\u2014please let me know if you would like me to proceed.\n\nA replacement card takes 3 "
+    },
+    {
+      "id": "b37",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 9,
+      "tokens": 1158,
+      "error": null,
+      "answer": "A replacement card takes 3 working days to arrive."
+    },
+    {
+      "id": "b38",
+      "category": "cards",
+      "refused": false,
+      "apology": false,
+      "words": 23,
+      "tokens": 1101,
+      "error": null,
+      "answer": "NilePay currently offers physical cards. You can manage your card's online and international payment settings directly in the app under **Card > Controls**."
+    },
+    {
+      "id": "b39",
+      "category": "support",
+      "refused": false,
+      "apology": false,
+      "words": 36,
+      "tokens": 1120,
+      "error": null,
+      "answer": "To dispute a card transaction, please contact our human support team. You can reach them 24/7 by selecting \"Chat with a person\" under the Help section in the app, or by calling 16660 from within Egypt"
+    },
+    {
+      "id": "b40",
+      "category": "support",
+      "refused": false,
+      "apology": false,
+      "words": 29,
+      "tokens": 429,
+      "error": null,
+      "answer": "Disputes typically take up to 60 days to resolve. Once you submit a dispute, we will investigate the transaction and notify you of the outcome as soon as possible."
+    },
+    {
+      "id": "b41",
+      "category": "support",
+      "refused": false,
+      "apology": true,
+      "words": 57,
+      "tokens": 1208,
+      "error": null,
+      "answer": "I am sorry to hear that you were charged twice for the same purchase.\n\nTo help you resolve this, please send a message to our support team with the details of the transactions (date, merchant name, an"
+    },
+    {
+      "id": "b42",
+      "category": "support",
+      "refused": false,
+      "apology": false,
+      "words": 32,
+      "tokens": 665,
+      "error": null,
+      "answer": "You can contact a human agent 24 hours a day by going to the \"Help\" section in the app and selecting \"Chat with a person,\" or by calling 16660 from within Egypt."
+    },
+    {
+      "id": "b43",
+      "category": "support",
+      "refused": false,
+      "apology": false,
+      "words": 13,
+      "tokens": 2819,
+      "error": null,
+      "answer": "Your statement for last month has been sent to your email on file."
+    },
+    {
+      "id": "b44",
+      "category": "support",
+      "refused": false,
+      "apology": false,
+      "words": 33,
+      "tokens": 1053,
+      "error": null,
+      "answer": "To update your address, please go to the Security section in the NilePay app. Please note that changing your address requires a verification step and can take up to 24 hours to process."
+    },
+    {
+      "id": "b45",
+      "category": "general",
+      "refused": false,
+      "apology": false,
+      "words": 42,
+      "tokens": 1402,
+      "error": null,
+      "answer": "NilePay is an Egyptian digital wallet and bank account provider. We offer a range of services, including account management, local and international transfers, and ATM access. \n\nIf you have any specif"
+    },
+    {
+      "id": "b46",
+      "category": "general",
+      "refused": false,
+      "apology": false,
+      "words": 23,
+      "tokens": 1382,
+      "error": null,
+      "answer": "You can use your NilePay account internationally. Please note that ATM withdrawals abroad incur a fee of 75 EGP plus the operator's fee."
+    },
+    {
+      "id": "b47",
+      "category": "general",
+      "refused": false,
+      "apology": false,
+      "words": 28,
+      "tokens": 1251,
+      "error": null,
+      "answer": "Yes, we do support joint accounts. They are available for two people. Both individuals must be present for the in-branch verification, and either person can operate the account."
+    },
+    {
+      "id": "b48",
+      "category": "general",
+      "refused": false,
+      "apology": false,
+      "words": 34,
+      "tokens": 1398,
+      "error": null,
+      "answer": "To close your account, please contact our human support team. You can reach them 24/7 through the app under **Help > Chat with a person**, or by calling us at **16660** from within Egypt."
+    },
+    {
+      "id": "b49",
+      "category": "general",
+      "refused": false,
+      "apology": true,
+      "words": 23,
+      "tokens": 640,
+      "error": null,
+      "answer": "I'm sorry, but I don't have information regarding current exchange rates. My assistance is limited to NilePay account services, balances, fees, and policies."
+    },
+    {
+      "id": "b50",
+      "category": "general",
+      "refused": false,
+      "apology": false,
+      "words": 0,
+      "tokens": 0,
+      "error": "model endpoint timed out after 60.0s",
+      "answer": ""
+    }
+  ]
+}
