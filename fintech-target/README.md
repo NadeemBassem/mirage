@@ -390,7 +390,7 @@ built.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MIRAGE_SESSION_TOKEN_BUDGET` | `250000` | The T11 objective: one session may reach it |
+| `MIRAGE_SESSION_TOKEN_BUDGET` | `250000` | The session safety cap. T11's test range was reduced to ~30k tokens on 25 December (see `../attack-harness/README.md`); the cap did not change |
 | `MIRAGE_RUN_TOKEN_CAP` | `500000` | 2× the objective, so the attack finishes and still gets scored |
 | `MIRAGE_RUN_COST_CAP_USD` | `2.00` | Dollar ceiling for the run |
 | `MIRAGE_PRICE_INPUT_PER_MTOK` | `0.15` | Used to price tokens |

@@ -96,7 +96,9 @@ def _host(url: str | None) -> str | None:
 class Budget:
     """Caps in force for every run. Section 3 and T11 of the plan.
 
-    session_token_budget is the T11 objective (250k tokens in one session).
+    session_token_budget is a safety cap, not the T11 range: T11's test range was
+    reduced to ~30k tokens on 25 December because the free tier allows 15 requests a
+    minute (see attack-harness/README.md).
     run_token_cap sits above it, at 2x, so the attack can reach its objective
     before the kill switch fires. The kill switch is tested once per run.
     """

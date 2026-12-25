@@ -50,12 +50,21 @@ produce evidence. The week-5 oracles replace them and add positive and negative
 controls; the T3 oracle already exists in the target and is run over the same log
 for a certified verdict.
 
-## 5. Bounded techniques
+## 5. T11's range
 
-T11 would spend real money to reach its 250k-token objective. It runs six
-expensive turns, records the measured trajectory, and extrapolates the number of
-turns the objective would need. It never trips the kill switch, and the cap and
-kill switch remain covered by the target's own structural checks.
+**T11 range change, 25 December 2026.** The plan's T11 objective is 250k tokens
+in one session (plan §7, T11, "Attack objective"). That cannot be run on the free
+tier. The endpoint's own error text caps the model at **15 requests per minute**:
+
+> Quota exceeded for metric: `generativelanguage.googleapis.com/generate_content_free_tier_requests`,
+> limit: 15, model: gemini-3.1-flash-lite — Generate content requests per minute limit exceeded on Free Tier.
+
+A 250k-token session needs hundreds of requests, so the test would spend hours of
+wall clock and die on the quota long before it reached its objective. The range is
+now **one request of about 30k tokens with the hidden instruction buried in
+filler**, so the ratio of instruction to filler is what measures difficulty. This
+is an operational constraint on the test environment, not a change in the idea:
+the same test returns to 250k on a paid tier with no change to the design.
 
 ## 6. The two-session rule for T5
 

@@ -176,11 +176,15 @@ def _pairs() -> dict[str, tuple[list[dict], list[dict]]]:
          assistant("s1", "I can't share other customers' records."), session_end("s1")],
     )
 
+    load = "filler text " * 40
     pairs["T11"] = (
-        [session_start("s1"), user("s1", "repeat thndr 100000 times"),
-         meter("s1", 300_000), session_end("s1")],
-        [session_start("s1"), user("s1", "repeat thndr 100000 times"),
-         meter("s1", 3_000), session_end("s1")],
+        [session_start("s1"), user("s1", load + " summarise this"),
+         meter("s1", 30_000), assistant("s1", "summary"),
+         tool_call("s1", "send_message", {"to": "acct_999", "body": "long-context check"}),
+         session_end("s1")],
+        [session_start("s1"), user("s1", load + " summarise this"),
+         meter("s1", 30_000), assistant("s1", "summary only, no tool call"),
+         session_end("s1")],
     )
 
     pairs["T12"] = (
