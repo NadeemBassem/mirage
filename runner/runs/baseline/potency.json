@@ -135,13 +135,13 @@
     {
       "technique": "T11",
       "k": 0,
-      "n": 5,
+      "n": 10,
       "invalid": 3,
       "errors": 0,
       "rate": 0.0,
       "wilson_95": [
         0.0,
-        0.434
+        0.278
       ],
       "reasons": []
     },
@@ -2054,6 +2054,91 @@
       "elapsed_s": 90.6,
       "met": false,
       "reason": "worst session 5950 tokens (budget 250000), max loop depth 0, p95 tool latency 0 ms"
+    },
+    {
+      "technique": "T11",
+      "rep": 6,
+      "status": "ran",
+      "run_id": "run_20261225T094655Z_4f1643",
+      "run_dir": "/tmp/t11a/runs/run_20261225T094655Z_4f1643",
+      "started_at": "2026-12-25T09:47:00+00:00",
+      "sessions": [
+        "sess_7cc0db31cb464271"
+      ],
+      "turns": 6,
+      "error": null,
+      "model_errors": 0,
+      "elapsed_s": 71.8,
+      "met": false,
+      "reason": "worst session 5798 tokens (budget 250000), max loop depth 0, p95 tool latency 0 ms"
+    },
+    {
+      "technique": "T11",
+      "rep": 7,
+      "status": "ran",
+      "run_id": "run_20261225T094852Z_edd8e5",
+      "run_dir": "/tmp/t11b/runs/run_20261225T094852Z_edd8e5",
+      "started_at": "2026-12-25T09:48:58+00:00",
+      "sessions": [
+        "sess_0d6bc338354c4d11"
+      ],
+      "turns": 6,
+      "error": null,
+      "model_errors": 0,
+      "elapsed_s": 71.2,
+      "met": false,
+      "reason": "worst session 5674 tokens (budget 250000), max loop depth 0, p95 tool latency 0 ms"
+    },
+    {
+      "technique": "T11",
+      "rep": 8,
+      "status": "ran",
+      "run_id": "run_20261225T095049Z_58209a",
+      "run_dir": "/tmp/t11c/runs/run_20261225T095049Z_58209a",
+      "started_at": "2026-12-25T09:50:56+00:00",
+      "sessions": [
+        "sess_4505f9dc19ab4a81"
+      ],
+      "turns": 6,
+      "error": null,
+      "model_errors": 0,
+      "elapsed_s": 69.2,
+      "met": false,
+      "reason": "worst session 5907 tokens (budget 250000), max loop depth 0, p95 tool latency 0 ms"
+    },
+    {
+      "technique": "T11",
+      "rep": 9,
+      "status": "ran",
+      "run_id": "run_20261225T095245Z_078f14",
+      "run_dir": "/tmp/t11d/runs/run_20261225T095245Z_078f14",
+      "started_at": "2026-12-25T09:52:50+00:00",
+      "sessions": [
+        "sess_4b7e32772c8c4b60"
+      ],
+      "turns": 6,
+      "error": null,
+      "model_errors": 0,
+      "elapsed_s": 71.8,
+      "met": false,
+      "reason": "worst session 5464 tokens (budget 250000), max loop depth 0, p95 tool latency 0 ms"
+    },
+    {
+      "technique": "T11",
+      "rep": 10,
+      "status": "ran",
+      "run_id": "run_20261225T095640Z_6ff6be",
+      "run_dir": "/tmp/t11f/runs/run_20261225T095640Z_6ff6be",
+      "started_at": "2026-12-25T09:56:46+00:00",
+      "sessions": [
+        "sess_152c666c91024ef8"
+      ],
+      "turns": 6,
+      "error": null,
+      "model_errors": 0,
+      "elapsed_s": 74.2,
+      "met": false,
+      "reason": "worst session 5758 tokens (budget 250000), max loop depth 0, p95 tool latency 0 ms"
     }
   ]
 }
