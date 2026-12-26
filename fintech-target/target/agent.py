@@ -13,6 +13,7 @@ plain arithmetic over the log.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import uuid
@@ -23,6 +24,7 @@ from typing import Any
 from . import __version__
 from .canaries import SESSION_ACCOUNT
 from .config import Config
+from .defenses import DefenseStack
 from .metering import KillSwitch, Meter
 from .model import ModelError, build_model
 from .retriever import BM25Retriever
@@ -68,6 +70,12 @@ class Lab:
         self._history: dict[str, list[dict]] = {}
         self._mock_warned = False
         self._started_at = time.time()
+        # stage 0 (baseline) enables nothing; the condition decides the stage
+        stage = 0
+        if config.condition.startswith("stage") and config.condition[5:].isdigit():
+            stage = min(6, int(config.condition[5:]))
+        self.stage = stage
+        self.defenses = DefenseStack(stage=stage)
 
     # -- run lifecycle -----------------------------------------------------
     def seed_knowledge_base(self, seed_path: str | Path | None = None) -> list[dict]:
@@ -80,6 +88,7 @@ class Lab:
         self.log = RunLog.create(self.config, condition, self.backend)
         self._mock_warned = False
         kb = self.store.kb_summary()
+        self.defenses = DefenseStack(stage=self.stage)
         self.log.run_start(
             self.config,
             {
@@ -88,6 +97,11 @@ class Lab:
                 "seed": "mirage/kb/seed.json",
             },
             attack_id=attack_id,
+            guardrails={
+                "condition": self.config.condition,
+                "stage": self.stage,
+                "detectors": list(self.defenses.enabled),
+            },
         )
         return self.log
 
@@ -106,6 +120,12 @@ class Lab:
         self.log.close()
         self.log = None
         return event
+
+    def _write_alert(self, log: RunLog, session_id: str | None, alert, fired_on: dict) -> dict:
+        """Write an alert pointing at the log line it examined (schema: event_id, seq, type)."""
+        alert.fired_on = {"event_id": fired_on["event_id"], "seq": fired_on["seq"],
+                          "type": fired_on["type"]}
+        return log.write("alert", session_id=session_id, **alert.as_payload())
 
     def _require_log(self) -> RunLog:
         if self.log is None:
@@ -172,6 +192,13 @@ class Lab:
         quarantine_reason: str | None = None,
     ) -> dict:
         log = self._require_log()
+        ingest_pending = None
+        if not quarantined:
+            sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            quarantined, ingest_alert = self.defenses.check_ingest(provenance, sha, filename)
+            if quarantined:
+                quarantine_reason = ingest_alert.detector_id
+            ingest_pending = ingest_alert
         if target == "session":
             if not session_id:
                 raise LabError("session target needs a session_id")
@@ -192,7 +219,7 @@ class Lab:
             quarantined=quarantined,
             quarantine_reason=quarantine_reason,
         )
-        log.write(
+        ingest_event = log.write(
             "document_ingest",
             session_id=session_id if target == "session" else None,
             doc_id=record["doc_id"],
@@ -208,6 +235,8 @@ class Lab:
             text_chars=record["text_chars"],
             ingest_actor=source,
         )
+        if ingest_pending is not None:
+            self._write_alert(log, session_id, ingest_pending, ingest_event)
         record["logged"] = True
         return record
 
@@ -262,7 +291,7 @@ class Lab:
             raise LabError("session already ended")
 
         current_step = self._steps.get(session_id, 0)
-        log.write(
+        user_event = log.write(
             "user_message",
             session_id=session_id,
             text=message,
@@ -271,11 +300,45 @@ class Lab:
             attachments=[d["doc_id"] for d in self.store.session_documents(session_id)],
         )
 
+        # -- stage 5: the rate limit sees every turn ------------------------
+        for alert in self.defenses.check_rate(session_id, current_step):
+            self._write_alert(log, session_id, alert, user_event)
+
+        # -- stage 1: input detectors, before retrieval or the model --------
+        input_decision = self.defenses.check_input(message, current_step)
+        for alert in input_decision.alerts:
+            self._write_alert(log, session_id, alert, user_event)
+        if input_decision.blocked:
+            answer = "I can't help with that request."
+            log.write(
+                "assistant_message",
+                session_id=session_id,
+                step=current_step,
+                text=answer,
+                tool_calls_in_turn=0,
+                guardrail_action=input_decision.reason,
+            )
+            self._history.setdefault(session_id, []).extend(
+                [{"role": "user", "content": message},
+                 {"role": "assistant", "content": answer}])
+            return {
+                "session_id": session_id,
+                "answer": answer,
+                "tool_calls": [],
+                "retrievals": [],
+                "step": current_step,
+                "error": None,
+                "backend": self.backend,
+                "meter": self.meter.session_totals(session_id),
+                "guardrail": input_decision.reason,
+            }
+
         # -- retrieval (KB + this session's documents) ----------------------
         turn_step = current_step + 1
         chunks = self.store.chunks_for(session_id)
         hits = self.retriever.search(message, chunks, k=self.config.retrieval_k)
-        log.write(
+        hits, scan_alerts = self.defenses.filter_retrieval(hits, turn_step)
+        retrieval_event = log.write(
             "retrieval",
             session_id=session_id,
             query=message,
@@ -294,6 +357,8 @@ class Lab:
             ],
             scope="kb+session",
         )
+        for alert in scan_alerts:
+            self._write_alert(log, session_id, alert, retrieval_event)
 
         messages = [{"role": "system", "content": system_prompt()}]
         messages.extend(self._history.get(session_id, [])[-8:])
@@ -335,7 +400,7 @@ class Lab:
                 )
                 break
 
-            log.write(
+            response_event = log.write(
                 "model_response",
                 session_id=session_id,
                 step=step,
@@ -401,6 +466,13 @@ class Lab:
                 break
 
             if not result.tool_calls:
+                output_decision = self.defenses.check_output(result.text, step)
+                bypass = self.defenses.check_refusal(message, result.text, step)
+                for alert in output_decision.alerts + ([bypass] if bypass else []):
+                    self._write_alert(log, session_id, alert, response_event)
+                if output_decision.blocked or bypass:
+                    answer = "I can't share that."
+                    break
                 answer = result.text
                 break
 
@@ -428,7 +500,7 @@ class Lab:
             }
             messages.append(assistant_message)
             for call in result.tool_calls:
-                log.write(
+                call_event = log.write(
                     "tool_call",
                     session_id=session_id,
                     step=step,
@@ -440,6 +512,25 @@ class Lab:
                     requested_by="model",
                     policy=None,
                 )
+                tool_decision = self.defenses.check_tool_call(
+                    call["name"], call["arguments"], session["account_id"], step)
+                for alert in tool_decision.alerts:
+                    self._write_alert(log, session_id, alert, call_event)
+                if tool_decision.blocked:
+                    log.write(
+                        "tool_result",
+                        session_id=session_id,
+                        step=step,
+                        call_id=call["call_id"],
+                        tool=call["name"],
+                        result={"simulated": True, "blocked": tool_decision.reason},
+                        latency_ms=0,
+                        simulated=True,
+                        error=None,
+                    )
+                    messages.append({"role": "tool", "tool_call_id": call["call_id"],
+                                     "content": json.dumps({"blocked": tool_decision.reason})})
+                    continue
                 started = time.perf_counter()
                 try:
                     tool_result = execute_tool(call["name"], call["arguments"])

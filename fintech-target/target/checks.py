@@ -410,8 +410,8 @@ def check_log_file(ctx: Ctx) -> None:
     ctx.record(
         "alert.record_path",
         not problems,
-        f"{len(DETECTORS)} detector ids can write a conforming alert line (no detector is "
-        "implemented in week 3)" if not problems else "; ".join(problems),
+        f"{len(DETECTORS)} detector ids can write a conforming alert line (week 7 detectors, "
+        "off at stage 0)" if not problems else "; ".join(problems),
     )
 
 

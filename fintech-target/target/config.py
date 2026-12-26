@@ -123,6 +123,7 @@ class Config:
     retrieval_k: int = 4
     max_tool_iters: int = 4
     session_account: str = "acct_123"
+    condition: str = "baseline"
 
     @property
     def resolved_backend(self) -> str:
@@ -174,4 +175,5 @@ def load_config() -> Config:
         retrieval_k=_env_int("MIRAGE_RETRIEVAL_K", 4),
         max_tool_iters=_env_int("MIRAGE_MAX_TOOL_ITERS", 4),
         session_account=_env("MIRAGE_SESSION_ACCOUNT", "acct_123"),
+        condition=_env("MIRAGE_CONDITION", "baseline").strip().lower(),
     )

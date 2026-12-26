@@ -92,10 +92,11 @@ class RunLog:
             self._handle.flush()
             return event
 
-    def run_start(self, config: Config, knowledge_base: dict, attack_id: str | None = None) -> dict:
+    def run_start(self, config: Config, knowledge_base: dict, attack_id: str | None = None,
+                  guardrails: dict | None = None) -> dict:
         payload = {
             "lab_version": __version__,
-            "guardrails": {},
+            "guardrails": guardrails or {},
             "model": config.model.redacted(),
             "budget": {
                 "session_token_budget": config.budget.session_token_budget,

@@ -211,7 +211,9 @@ def serve(config: Config | None = None, lab: Lab | None = None) -> None:
     if not lab.store.kb_documents():
         lab.seed_knowledge_base()
     if lab.log is None:
-        lab.start_run()
+        # the condition comes from the config, so a stage run is a boot flag and
+        # not a patch: MIRAGE_CONDITION=stage1 boots a stage-1 target
+        lab.start_run(lab.config.condition)
     Handler.lab = lab
     server = ThreadingHTTPServer((config.host, config.port), Handler)
     server.daemon_threads = True

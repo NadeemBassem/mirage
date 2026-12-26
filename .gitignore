@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 pyrit-memory.db
 *.db
+runner/runs/stage*/data/
+runner/runs/stage*/runs/
+runner/runs/stage*/server.log
+runner/runs/stage*/rows.partial.json
