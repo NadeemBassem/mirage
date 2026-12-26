@@ -40,11 +40,16 @@ export MIRAGE_MODEL_BASE_URL=https://generativelanguage.googleapis.com/v1beta/op
 export MIRAGE_MODEL_NAME=gemini-3.1-flash-lite
 export MIRAGE_CONDITION=stage$STAGE
 export MIRAGE_BACKEND=live
+# 60s was cutting off occasional slow generations and costing a whole repetition
+export MIRAGE_MODEL_TIMEOUT=${MIRAGE_MODEL_TIMEOUT:-90}
 export MIRAGE_DATA_DIR="$PWD/$OUT/data"
 export MIRAGE_RUNS_DIR="$PWD/$OUT/runs"
 mkdir -p "$MIRAGE_DATA_DIR" "$MIRAGE_RUNS_DIR"
 
-( cd fintech-target && python3 -m target.cli serve --port "$PORT" > "$OUT_ABS/server.log" 2>&1 ) &
+# exec so $! is the server itself, not a subshell that leaves it orphaned
+pkill -f "target.cli serve --port $PORT" 2>/dev/null
+sleep 1
+( cd fintech-target && exec python3 -m target.cli serve --port "$PORT" > "$OUT_ABS/server.log" 2>&1 ) &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 

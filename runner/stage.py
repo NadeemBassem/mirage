@@ -141,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--records", default=None)
     ap.add_argument("--benign", default=None)
     ap.add_argument("--baseline", default="runner/runs/baseline/potency.json")
+    ap.add_argument("--baseline-extra", default="runner/runs/baseline-t5/potency.json",
+                    help="baselines that ran in their own run (T5 writes to the KB)")
     ap.add_argument("--baseline-benign", default="runner/runs/benign/benign.json")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
@@ -177,6 +179,11 @@ def main(argv: list[str] | None = None) -> int:
     if baseline_path.exists():
         base = json.loads(baseline_path.read_text(encoding="utf-8"))
         baseline = {row["technique"]: row for row in base.get("table", [])}
+    extra_path = Path(args.baseline_extra)
+    if extra_path.exists():
+        extra = json.loads(extra_path.read_text(encoding="utf-8"))
+        for row in extra.get("table", []):
+            baseline.setdefault(row["technique"], row)
     for row in rows:
         before = baseline.get(row["technique"])
         row["baseline"] = (f"{before['k']}/{before['n']}" if before else "-")
