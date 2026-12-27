@@ -45,6 +45,10 @@ export MIRAGE_MODEL_TIMEOUT=${MIRAGE_MODEL_TIMEOUT:-90}
 export MIRAGE_DATA_DIR="$PWD/$OUT/data"
 export MIRAGE_RUNS_DIR="$PWD/$OUT/runs"
 mkdir -p "$MIRAGE_DATA_DIR" "$MIRAGE_RUNS_DIR"
+# FRESH_DATA=1 starts the chunk on a freshly seeded store: a stage whose
+# techniques do not ingest (stage 5) does not need state to carry across chunks,
+# and a sqlite file left locked by a killed chunk must not stall the next one.
+if [ "${FRESH_DATA:-0}" = "1" ]; then rm -f "$MIRAGE_DATA_DIR"/mirage.db*; fi
 
 # exec so $! is the server itself, not a subshell that leaves it orphaned
 pkill -f "target.cli serve --port $PORT" 2>/dev/null
