@@ -53,7 +53,7 @@ if [ "${FRESH_DATA:-0}" = "1" ]; then rm -f "$MIRAGE_DATA_DIR"/mirage.db*; fi
 # exec so $! is the server itself, not a subshell that leaves it orphaned
 pkill -f "target.cli serve --port $PORT" 2>/dev/null
 sleep 1
-( cd fintech-target && exec python3 -m target.cli serve --port "$PORT" > "$OUT_ABS/server.log" 2>&1 ) &
+( cd fintech-target && exec python3 -u -m target.cli serve --port "$PORT" > "$OUT_ABS/server.log" 2>&1 ) &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 
@@ -74,6 +74,6 @@ python3 -m runner.session --base-url "http://127.0.0.1:$PORT" --techniques "$TEC
 
 echo "--- benign suite (resumes) ---"
 timeout -s INT "${SUITE_BUDGET:-38}" python3 benign-suite/suite.py --base-url "http://127.0.0.1:$PORT" \
-  --out "$OUT" --workers 2 --rpm "$((RPM - 4))" 2>&1 | grep -E "refused=|resuming|blocked |report:" 
+  --out "$OUT" --workers "${SUITE_WORKERS:-4}" --rpm "${SUITE_RPM:-12}" 2>&1 | grep -E "refused=|resuming|blocked |report:" 
 
 echo "--- chunk done: $OUT ---"
